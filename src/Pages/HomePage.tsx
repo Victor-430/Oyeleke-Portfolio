@@ -10,19 +10,19 @@ import Footer from "../components/Footer";
 
 const HomePage = () => {
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
+    <div className="min-h-screen bg-white text-slate-900">
       <Suspense
         fallback={
-          <div className="flex min-h-screen items-center justify-center bg-gray-900 text-white">
+          <div className="flex min-h-screen items-center justify-center bg-white text-slate-900">
             Loading...
           </div>
         }
       >
         <Hero />
+        <Projects />
         <TechStack />
         <DevelopmentApproach />
         <Collaborations />
-        <Projects />
         <SoftSkills />
         <About />
         <Footer />

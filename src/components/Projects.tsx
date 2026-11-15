@@ -22,8 +22,6 @@ const Projects = () => {
       description: "An healthcare management system with role-based access",
       TechStack:
         "Next.js, Typescript, Tailwind CSS, Framer motion, MongoDB, Express.js",
-
-      gradient: "from-[#1B4242] to-[#5C8374]",
       liveUrl: "https://hospital-management-app-web.vercel.app/",
     },
     {
@@ -32,8 +30,6 @@ const Projects = () => {
       description:
         "E-commerce platform with modern design, user authentication, cart management, checkout process",
       TechStack: "React, Tailwind CSS, Firebase",
-
-      gradient: "from-[#1B4242] to-[#5C8374]",
       liveUrl: "https://shopify-kappa-blue.vercel.app/",
     },
     {
@@ -41,8 +37,6 @@ const Projects = () => {
       title: "IP Locator",
       description: "Real-time IP address tracking and geolocation service",
       TechStack: "React, Tailwind CSS, Typescript",
-
-      gradient: "from-[#1B4242] to-[#5C8374]",
       liveUrl: "https://ip-tracker-location.vercel.app/",
     },
     {
@@ -51,25 +45,27 @@ const Projects = () => {
       description:
         "A website show casing the product and services of a Fintech bank",
       TechStack: "React, Tailwind CSS, Typescript",
-
-      gradient: "from-[#1B4242] to-[#5C8374]",
       liveUrl: "https://easy-bank-rouge.vercel.app/",
     },
   ];
 
   return (
-    <section ref={ref} className="bg-[#1B4242] px-6 py-20">
-      <div className="container mx-auto">
+    <section
+      id="projects"
+      ref={ref}
+      className="border-t border-slate-100 bg-white px-6 py-24 sm:py-32"
+    >
+      <div className="mx-auto max-w-6xl">
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
           transition={{ duration: 0.8 }}
           className="mb-16 text-center"
         >
-          <h2 className="mb-6 bg-gradient-to-r from-[#5C8374] to-[#9EC8B9] bg-clip-text text-4xl font-bold text-transparent md:text-5xl">
+          <h2 className="mb-6 text-4xl font-bold text-slate-950 md:text-5xl">
             Projects
           </h2>
-          <p className="mx-auto max-w-2xl text-lg text-gray-300">
+          <p className="mx-auto max-w-2xl text-lg text-slate-600">
             A showcase of my recent work and contributions
           </p>
         </motion.div>
@@ -82,13 +78,8 @@ const Projects = () => {
               animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
               transition={{ duration: 0.6, delay: index * 0.2 }}
               whileHover={{ y: -10, scale: 1.02 }}
-              className="group relative cursor-pointer overflow-hidden rounded-2xl bg-[#092635] p-8"
+              className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
             >
-              {/* Gradient Background */}
-              <div
-                className={`absolute inset-0 bg-gradient-to-r ${project.gradient} opacity-0 transition-opacity duration-300 group-hover:opacity-10`}
-              />
-
               {/* Content */}
               <div className="relative z-10">
                 {project.img && (
@@ -97,16 +88,16 @@ const Projects = () => {
                     width={800}
                     height={600}
                     alt={project.title}
-                    className="bg-gray-300"
+                    className="aspect-[4/3] w-full rounded-lg bg-white object-cover"
                   />
                 )}
-                <h3 className="my-4 text-2xl font-bold text-white">
+                <h3 className="my-4 text-2xl font-bold text-slate-900">
                   {project.title}
                 </h3>
-                <p className="mb-6 leading-relaxed text-gray-300">
+                <p className="mb-6 leading-relaxed text-slate-600">
                   {project.description}
                 </p>
-                <div className="mb-6 text-lg md:text-xl">
+                <div className="mb-8 text-sm leading-6 text-slate-500">
                   {project.TechStack}
                 </div>
                 {/* Live Project Button */}
@@ -116,7 +107,7 @@ const Projects = () => {
                   rel="noopener noreferrer"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className={`inline-flex items-center space-x-2 bg-gradient-to-r ${project.gradient} rounded-lg px-6 py-3 font-medium text-white transition-all duration-300 hover:shadow-lg`}
+                  className={`inline-flex items-center space-x-2 rounded-full bg-teal-900 px-6 py-3 font-medium text-white transition-colors hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800`}
                 >
                   <ExternalLink size={18} />
                   <span>View Live</span>

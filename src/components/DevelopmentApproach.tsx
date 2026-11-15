@@ -16,7 +16,6 @@ const DevelopmentApproach = () => {
         "Make it seamless for user experience and responsive",
         "Iterate on feedback",
       ],
-      gradient: "from-[#5C8374] to-[#9EC8B9]",
     },
     {
       title: "Performance & Optimization",
@@ -25,7 +24,6 @@ const DevelopmentApproach = () => {
         "Focus on load times and image optimization",
         "Implement code splitting for better performance",
       ],
-      gradient: "from-[#1B4242] to-[#5C8374]",
     },
     {
       title: "Accessibility",
@@ -35,7 +33,6 @@ const DevelopmentApproach = () => {
         "Ensure keyboard navigation",
         "Use semantic HTML and proper ARIA labels",
       ],
-      gradient: "from-[#5C8374] to-[#9EC8B9]",
     },
     {
       title: "Code Architecture",
@@ -45,7 +42,6 @@ const DevelopmentApproach = () => {
         "I write maintainable and scalable code",
         "Follow consistent coding standards and patterns",
       ],
-      gradient: "from-[#1B4242] to-[#5C8374]",
     },
     {
       title: "Cross-Browser Compatibility",
@@ -56,7 +52,6 @@ const DevelopmentApproach = () => {
         "Use browser dev tools for debugging",
         "Test on actual devices, especially mobile Safari",
       ],
-      gradient: "from-[#5C8374] to-[#9EC8B9]",
     },
     {
       title: "Collaboration & Workflow",
@@ -69,20 +64,22 @@ const DevelopmentApproach = () => {
         "Code testing",
         "Deployment",
       ],
-      gradient: "from-[#1B4242] to-[#5C8374]",
     },
   ];
 
   return (
-    <section ref={ref} className="bg-[#092635] px-6 py-20">
-      <div className="container mx-auto">
+    <section
+      ref={ref}
+      className="border-t border-slate-100 bg-white px-6 py-24 sm:py-32"
+    >
+      <div className="mx-auto max-w-6xl">
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
           transition={{ duration: 0.8 }}
           className="mb-16 text-center"
         >
-          <h2 className="mb-6 bg-gradient-to-r from-[#5C8374] to-[#9EC8B9] bg-clip-text text-4xl font-bold text-transparent md:text-5xl">
+          <h2 className="mb-6 text-4xl font-bold text-slate-950 md:text-5xl">
             My Development Approach
           </h2>
         </motion.div>
@@ -95,16 +92,11 @@ const DevelopmentApproach = () => {
               animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
               transition={{ duration: 0.6, delay: index * 0.1 }}
               whileHover={{ y: -10, scale: 1.02 }}
-              className="group relative overflow-hidden rounded-2xl bg-[#1B4242] p-6"
+              className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6"
             >
-              {/* Gradient Background */}
-              <div
-                className={`absolute inset-0 bg-gradient-to-r ${approach.gradient} opacity-0 transition-opacity duration-300 group-hover:opacity-10`}
-              />
-
               {/* Content */}
               <div className="relative z-10">
-                <h3 className="mb-4 text-xl font-bold text-white">
+                <h3 className="mb-4 text-xl font-bold text-slate-900">
                   {approach.title}
                 </h3>
                 <ul className="space-y-3">
@@ -119,9 +111,9 @@ const DevelopmentApproach = () => {
                         duration: 0.4,
                         delay: index * 0.1 + itemIndex * 0.05,
                       }}
-                      className="flex items-start space-x-3 text-sm text-gray-300"
+                      className="flex items-start space-x-3 text-sm text-slate-600"
                     >
-                      <span className="mt-1 text-[#9EC8B9]">•</span>
+                      <span className="mt-1 text-teal-800">•</span>
                       <span>{item}</span>
                     </motion.li>
                   ))}
@@ -138,9 +130,9 @@ const DevelopmentApproach = () => {
           transition={{ duration: 0.8, delay: 0.8 }}
           className="mt-16 text-center"
         >
-          <div className="rounded-2xl bg-gradient-to-r from-[#1B4242] to-[#092635] p-8">
-            <h3 className="mb-4 text-2xl font-bold text-white">Summary</h3>
-            <p className="mx-auto max-w-4xl text-lg leading-relaxed text-gray-300">
+          <div className="rounded-2xl border border-slate-200 bg-white p-8">
+            <h3 className="mb-4 text-2xl font-bold text-slate-900">Summary</h3>
+            <p className="mx-auto max-w-4xl text-lg leading-relaxed text-slate-600">
               This approach ensures every project delivers exceptional user
               experiences while maintaining high code quality, performance
               standards, and accessibility for users. From initial concept to
