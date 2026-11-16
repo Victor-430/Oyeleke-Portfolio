@@ -31,7 +31,7 @@ const Footer = () => {
 
   return (
     <>
-      <footer className="border-t border-slate-200 bg-white px-6 py-20">
+      <footer className="border-t border-slate-200 bg-transparent px-6 py-20">
         <div className="mx-auto max-w-6xl">
           <div className="grid items-center gap-8 md:grid-cols-3">
             {/* Brand */}

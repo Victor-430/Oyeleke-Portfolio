@@ -3,6 +3,10 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 export interface SonarGridProps extends React.ComponentProps<"div"> {
+  /** Keep the canvas viewport-sized when wrapping a long page. */
+  fixedBackground?: boolean;
+  /** Restrict waves to a descendant matching this selector. */
+  interactionSelector?: string;
   spacing?: number;
   dotRadius?: number;
   baseOpacity?: number;
@@ -28,6 +32,8 @@ const TAU = Math.PI * 2;
 
 /** Pointer-driven sonar waves, with no automatic pings or recentering by default. */
 export function SonarGrid({
+  fixedBackground = false,
+  interactionSelector,
   spacing = 26,
   dotRadius = 1.4,
   baseOpacity = 0.28,
@@ -121,6 +127,12 @@ export function SonarGrid({
     };
     const draw = (now: number) => {
       const o = opts.current;
+      const interactionBounds = interactionSelector
+        ? host.querySelector(interactionSelector)?.getBoundingClientRect()
+        : undefined;
+      const origin = fixedBackground
+        ? { left: 0, top: 0 }
+        : host.getBoundingClientRect();
       const step = Math.max(8, o.spacing),
         velocity = Math.max(1, o.speed);
       const band = Math.max(1, o.ringWidth),
@@ -148,6 +160,15 @@ export function SonarGrid({
             y = offsetY + j * step;
           let energy = 0;
           for (const ring of live) {
+            if (
+              interactionSelector &&
+              (!interactionBounds ||
+                x + origin.left < interactionBounds.left ||
+                x + origin.left > interactionBounds.right ||
+                y + origin.top < interactionBounds.top ||
+                y + origin.top > interactionBounds.bottom)
+            )
+              continue;
             const distance = Math.abs(
               Math.hypot(x - ring.x, y - ring.y) - ring.radius,
             );
@@ -215,7 +236,9 @@ export function SonarGrid({
       }
     };
     const resize = () => {
-      const rect = host.getBoundingClientRect();
+      const rect = fixedBackground
+        ? { width: window.innerWidth, height: window.innerHeight }
+        : host.getBoundingClientRect();
       width = Math.max(1, Math.round(rect.width));
       height = Math.max(1, Math.round(rect.height));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -237,12 +260,26 @@ export function SonarGrid({
     };
     const onPointer = (event: PointerEvent) => {
       if (!opts.current.interactive || reduceMotion.matches) return;
+      if (
+        interactionSelector &&
+        (!(event.target instanceof Element) ||
+          !event.target.closest(interactionSelector))
+      )
+        return;
       const now = performance.now();
       // Bound wave density; origins always use actual pointer coordinates.
       if (event.type === "pointermove" && now - lastMove < 100) return;
       lastMove = now;
-      const rect = host.getBoundingClientRect();
+      const rect = fixedBackground
+        ? { left: 0, top: 0 }
+        : host.getBoundingClientRect();
       addRing(event.clientX - rect.left, event.clientY - rect.top, now);
+      wake();
+    };
+    const onScroll = () => {
+      if (!interactionSelector) return;
+      // Do not carry hero waves into the static sections as the page scrolls.
+      rings = [];
       wake();
     };
     const onVisibility = () => {
@@ -270,6 +307,8 @@ export function SonarGrid({
     });
     host.addEventListener("pointermove", onPointer);
     host.addEventListener("pointerdown", onPointer);
+    window.addEventListener("resize", resize);
+    window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
     reduceMotion.addEventListener("change", wake);
     return () => {
@@ -279,11 +318,13 @@ export function SonarGrid({
       mo.disconnect();
       host.removeEventListener("pointermove", onPointer);
       host.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", onVisibility);
       reduceMotion.removeEventListener("change", wake);
       refreshRef.current = () => {};
     };
-  }, []);
+  }, [fixedBackground, interactionSelector]);
   return (
     <div
       ref={setHost}
@@ -294,7 +335,10 @@ export function SonarGrid({
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 size-full text-primary"
+        className={cn(
+          "pointer-events-none inset-0 -z-10 size-full text-primary",
+          fixedBackground ? "fixed" : "absolute",
+        )}
         style={color ? { color } : undefined}
       />
       {children}

@@ -53,7 +53,7 @@ const Projects = () => {
     <section
       id="projects"
       ref={ref}
-      className="border-t border-slate-100 bg-white px-6 py-24 sm:py-32"
+      className="border-t border-slate-100 bg-transparent px-6 py-24 sm:py-32"
     >
       <div className="mx-auto max-w-6xl">
         <motion.div
