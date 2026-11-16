@@ -1,0 +1,37 @@
+.project-flip-card {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  touch-action: pan-y;
+}
+
+.project-flip-card__tilt,
+.project-flip-card__rotor {
+  display: grid;
+  transform-style: preserve-3d;
+}
+
+.project-flip-card__face {
+  grid-area: 1 / 1;
+  min-width: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.project-flip-card__face img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.project-flip-card__trigger {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border-radius: 1.5rem;
+  background: transparent;
+}
+
+.project-flip-card__trigger:focus-visible {
+  outline: 2px solid #115e59;
+  outline-offset: 6px;
+}

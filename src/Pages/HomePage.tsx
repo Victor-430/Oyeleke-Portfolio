@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { SonarGrid } from "@/components/ui/sonar-grid";
 import Hero from "../components/Hero";
+import ProjectShowcase from "../components/ProjectShowcase";
 import TechStack from "../components/TechStack";
 import DevelopmentApproach from "../components/DevelopmentApproach";
 import Collaborations from "../components/Collaborations";
@@ -29,6 +30,7 @@ const HomePage = () => {
         }
       >
         <Hero />
+        <ProjectShowcase />
         <Projects />
         <TechStack />
         <DevelopmentApproach />
