@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Calendar as CalendarIcon, Clock, Mail } from "lucide-react";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
+import ActionButton from "@/components/ui/action-button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Calendar } from "@/components/ui/calendar";
@@ -91,7 +92,7 @@ Please confirm this appointment at your earliest convenience.
 Best regards
       `);
 
-      const mailtoLink = `mailto:your@email.com?subject=${subject}&body=${body}`;
+      const mailtoLink = `mailto:oluwatobivictor430@gmail.com?subject=${subject}&body=${body}`;
       window.location.href = mailtoLink;
 
       toast.info("Please send the email to complete your request.", {
@@ -119,16 +120,16 @@ Best regards
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="border-[#5C8374] bg-[#1B4242] sm:max-w-[500px]">
+      <DialogContent className="max-h-[90svh] overflow-y-auto border-slate-300 bg-white text-slate-900 sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle className="bg-gradient-to-r from-[#5C8374] to-[#9EC8B9] bg-clip-text text-2xl font-bold text-transparent">
+          <DialogTitle className="text-2xl font-bold text-slate-950">
             Book an Appointment
           </DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <label className="mb-2 block text-sm font-medium text-white">
+            <label className="mb-2 block text-sm font-medium text-slate-900">
               Title *
             </label>
             <Input
@@ -137,13 +138,13 @@ Best regards
                 setFormData({ ...formData, title: e.target.value })
               }
               placeholder="e.g., Project Discussion, Consultation"
-              className="border-[#5C8374] bg-[#092635] text-white placeholder:text-gray-400"
+              className="border-slate-300 bg-white text-slate-900 placeholder:text-slate-500"
               required
             />
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-white">
+            <label className="mb-2 block text-sm font-medium text-slate-900">
               Description *
             </label>
             <Textarea
@@ -152,14 +153,14 @@ Best regards
                 setFormData({ ...formData, description: e.target.value })
               }
               placeholder="Please describe what you'd like to discuss or the purpose of this meeting"
-              className="min-h-[100px] border-[#5C8374] bg-[#092635] text-white placeholder:text-gray-400"
+              className="min-h-[100px] border-slate-300 bg-white text-slate-900 placeholder:text-slate-500"
               required
             />
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
-              <label className="mb-2 block text-sm font-medium text-white">
+              <label className="mb-2 block text-sm font-medium text-slate-900">
                 Date *
               </label>
               <Popover>
@@ -167,8 +168,8 @@ Best regards
                   <Button
                     variant="outline"
                     className={cn(
-                      "w-full justify-start border-[#5C8374] bg-[#092635] text-left font-normal text-white hover:bg-[#1B4242]",
-                      !formData.date && "text-gray-400",
+                      "w-full justify-start border-slate-300 bg-white text-left font-normal text-slate-900 hover:bg-white",
+                      !formData.date && "text-slate-500",
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
@@ -178,7 +179,7 @@ Best regards
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
-                  className="w-auto border-[#5C8374] bg-[#1B4242] p-0"
+                  className="w-auto border-slate-300 bg-white p-0"
                   align="start"
                 >
                   <Calendar
@@ -193,7 +194,7 @@ Best regards
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-white">
+              <label className="mb-2 block text-sm font-medium text-slate-900">
                 Time *
               </label>
               <Popover>
@@ -201,8 +202,8 @@ Best regards
                   <Button
                     variant="outline"
                     className={cn(
-                      "w-full justify-start border-[#5C8374] bg-[#092635] text-left font-normal text-white hover:bg-[#1B4242]",
-                      !formData.time && "text-gray-400",
+                      "w-full justify-start border-slate-300 bg-white text-left font-normal text-slate-900 hover:bg-white",
+                      !formData.time && "text-slate-500",
                     )}
                   >
                     <Clock className="mr-2 h-4 w-4" />
@@ -210,7 +211,7 @@ Best regards
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent
-                  className="w-auto border-[#5C8374] bg-[#1B4242] p-2"
+                  className="w-auto border-slate-300 bg-white p-2"
                   align="start"
                 >
                   <div className="grid max-h-48 grid-cols-3 gap-2 overflow-y-auto">
@@ -218,7 +219,7 @@ Best regards
                       <Button
                         key={time}
                         variant="ghost"
-                        className="text-white hover:bg-[#5C8374] hover:text-white"
+                        className="text-slate-900 hover:bg-slate-100 hover:text-slate-950"
                         onClick={() => setFormData({ ...formData, time })}
                       >
                         {time}
@@ -230,32 +231,27 @@ Best regards
             </div>
           </div>
 
-          <div className="flex gap-4 pt-4">
-            <Button
-              type="button"
-              variant="outline"
+          <div className="flex flex-col gap-4 pt-4 sm:flex-row">
+            <ActionButton
+              variant="light"
+              size="sm"
               onClick={onClose}
-              className="flex-1 border-[#5C8374] bg-[#1B4242] text-white hover:bg-[#5C8374]"
+              className="sm:flex-1"
             >
               Cancel
-            </Button>
-            <Button
+            </ActionButton>
+            <ActionButton
               type="submit"
+              size="sm"
               disabled={isSubmitting}
-              className="flex-1 border-[#5C8374] bg-[#1B4242] text-white hover:bg-[#5C8374]"
+              className="sm:flex-1"
             >
-              {isSubmitting ? (
-                <>
-                  <Mail className="mr-2 h-4 w-4 animate-spin" />
-                  Sending...
-                </>
-              ) : (
-                <>
-                  <Mail className="mr-2 h-4 w-4" />
-                  Send Booking Request
-                </>
-              )}
-            </Button>
+              <Mail
+                aria-hidden="true"
+                className={`size-4 ${isSubmitting ? "animate-spin" : ""}`}
+              />
+              {isSubmitting ? "Sending..." : "Send Booking Request"}
+            </ActionButton>
           </div>
         </form>
       </DialogContent>
