@@ -1,10 +1,29 @@
 import { motion } from "framer-motion";
-import { useState } from "react";
-import BookingForm from "./BookingForm";
+import { lazy, Suspense, useState } from "react";
+import { toast } from "react-toastify";
+
+// The form pulls in the calendar and dialog code, so download it only when needed.
+const loadBookingForm = () => import("./BookingForm");
+const BookingForm = lazy(loadBookingForm);
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
   const [isBookingOpen, setIsBookingOpen] = useState(false);
+  // Stays mounted after the first open, to keep typed details and the close animation.
+  const [bookingLoaded, setBookingLoaded] = useState(false);
+
+  const preloadBooking = () => {
+    loadBookingForm().catch(() => {});
+  };
+  const openBooking = async () => {
+    try {
+      await loadBookingForm();
+      setBookingLoaded(true);
+      setIsBookingOpen(true);
+    } catch {
+      toast.error("The booking form couldn't load. Please try again.");
+    }
+  };
 
   const socialLinks = [
     {
@@ -96,7 +115,9 @@ const Footer = () => {
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              onClick={() => setIsBookingOpen(true)}
+              onPointerEnter={preloadBooking}
+              onFocus={preloadBooking}
+              onClick={openBooking}
               className="rounded-full bg-teal-900 px-8 py-3 font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
             >
               Book a project conversation
@@ -105,10 +126,14 @@ const Footer = () => {
         </div>
       </footer>
 
-      <BookingForm
-        isOpen={isBookingOpen}
-        onClose={() => setIsBookingOpen(false)}
-      />
+      {bookingLoaded && (
+        <Suspense fallback={null}>
+          <BookingForm
+            isOpen={isBookingOpen}
+            onClose={() => setIsBookingOpen(false)}
+          />
+        </Suspense>
+      )}
     </>
   );
 };

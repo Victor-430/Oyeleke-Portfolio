@@ -8,10 +8,10 @@ import {
 import { ArrowUpRight, Monitor, Smartphone, RotateCw } from "lucide-react";
 import { FlipCard } from "@/components/ui/flip-card";
 import laptopFrame from "@/assets/laptop-front.webp";
-import stockwiseDesktop from "@/assets/stockwise-desktop.png";
+import stockwiseDesktop from "@/assets/stockwise-desktop.webp";
 import iphoneFrame from "@/assets/iphone-front.webp";
 import iphoneScreenMask from "@/assets/iphone-screen-mask.png";
-import stockwiseMobile from "@/assets/stockwise-mobile.png";
+import stockwiseMobile from "@/assets/stockwise-mobile.webp";
 
 interface ShowcaseProject {
   name: string;
