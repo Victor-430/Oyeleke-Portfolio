@@ -127,7 +127,7 @@ function BulletList({
 export default function StockwisePage() {
   useEffect(() => {
     const previous = document.title;
-    document.title = "How Stockwise is built | Oyeleke Victor";
+    document.title = "How Stockwise is built | Victor Oyeleke";
     return () => {
       document.title = previous;
     };

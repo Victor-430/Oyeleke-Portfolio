@@ -62,7 +62,7 @@ const Footer = () => {
               className="text-center md:text-left"
             >
               <h3 className="mb-2 text-2xl font-bold text-slate-950">
-                Oyeleke Victor
+                Victor Oyeleke
               </h3>
               <p className="text-slate-600">Software Engineer (React)</p>
             </motion.div>
@@ -95,7 +95,7 @@ const Footer = () => {
               className="text-center md:text-right"
             >
               <p className="text-slate-600">
-                © {currentYear} Oyeleke Victor. All rights reserved.
+                © {currentYear} Victor Oyeleke. All rights reserved.
               </p>
               <p className="mt-2 text-sm tracking-wider text-slate-500">
                 Built with React & Framer Motion

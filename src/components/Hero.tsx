@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import ActionButton from "@/components/ui/action-button";
+import TrueFocus from "@/components/ui/TrueFocus";
 import IdBadge from "./IdBadge";
 
 const Hero = () => {
@@ -23,10 +24,18 @@ const Hero = () => {
         >
           <h1
             id="hero-heading"
-            className="whitespace-nowrap text-[clamp(1.375rem,7.4vw,3.5rem)] font-semibold leading-[1.1] tracking-tight text-slate-950 lg:text-[clamp(2.5rem,4.3vw,3.5rem)]"
+            className="whitespace-nowrap text-[clamp(1.25rem,7.3vw,3.5rem)] font-semibold leading-[1.1] tracking-tight text-slate-950 [--focus-gap:0.4em] lg:text-[clamp(2.5rem,4.15vw,3.35rem)] lg:[--focus-justify:flex-start]"
           >
-            <span className="block">Architect. Design. Build.</span>{" "}
-            <span className="block">Digital experiences.</span>
+            <TrueFocus
+              sentence="Architect.|Design.|Build."
+              separator="|"
+              borderColor="#0f766e"
+              blurAmount={1.4}
+              cornerSize={9}
+              borderWidth={2}
+              frameGap={6}
+              pauseBetweenAnimations={1.2}
+            />
           </h1>
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row lg:justify-start">
             <ActionButton
