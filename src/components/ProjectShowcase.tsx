@@ -5,6 +5,7 @@ import {
   useReducedMotion,
   useTransform,
 } from "motion/react";
+import { Link } from "react-router";
 import { ArrowUpRight, Monitor, Smartphone, RotateCw } from "lucide-react";
 import { FlipCard } from "@/components/ui/flip-card";
 import laptopFrame from "@/assets/laptop-front.webp";
@@ -21,6 +22,7 @@ interface ShowcaseProject {
   mobileImage?: string;
   mobileAlt?: string;
   liveUrl: string;
+  caseStudyPath?: string;
 }
 
 const stockwise: ShowcaseProject = {
@@ -33,6 +35,7 @@ const stockwise: ShowcaseProject = {
   mobileImage: stockwiseMobile,
   mobileAlt: "Stockwise mobile homepage displayed on an iPhone 15 Pro",
   liveUrl: "https://stockwise-smoky.vercel.app/",
+  caseStudyPath: "/projects/stockwise",
 };
 
 function LaptopMockup({ image, alt }: { image: string; alt: string }) {
@@ -191,14 +194,25 @@ export default function ProjectShowcase({
               {project.description}
             </p>
           </div>
-          <a
-            href={project.liveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-12 shrink-0 items-center gap-2 self-start rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-900 transition-colors hover:border-teal-800 hover:text-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
-          >
-            Visit project <ArrowUpRight aria-hidden="true" className="size-4" />
-          </a>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            {project.caseStudyPath && (
+              <Link
+                to={project.caseStudyPath}
+                className="inline-flex min-h-12 items-center rounded-md text-sm font-semibold text-teal-800 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
+              >
+                See how it's built
+              </Link>
+            )}
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 shrink-0 items-center gap-2 self-start rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-900 transition-colors hover:border-teal-800 hover:text-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
+            >
+              Visit project{" "}
+              <ArrowUpRight aria-hidden="true" className="size-4" />
+            </a>
+          </div>
         </div>
         <motion.div
           className="mx-auto rounded-2xl border border-slate-200 bg-white px-3 pb-5 pt-8 sm:rounded-[2rem] sm:px-10 sm:pb-8 sm:pt-12"
