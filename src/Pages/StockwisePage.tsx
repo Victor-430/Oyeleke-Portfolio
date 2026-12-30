@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import ArchitectureDiagram from "@/components/stockwise/ArchitectureDiagram";
 import LastUnitRace from "@/components/stockwise/LastUnitRace";
 import ShelfIllustration from "@/components/stockwise/ShelfIllustration";
+import ActionButton from "@/components/ui/action-button";
 
 const requirements = [
   "Record paid and credit sales at the till",
@@ -160,15 +161,15 @@ export default function StockwisePage() {
                 Built by a team of four.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <a
+                <ActionButton
+                  variant="lime"
                   href="https://stockwise-smoky.vercel.app/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`inline-flex min-h-12 items-center gap-2 rounded-full bg-[#b7e737] px-6 font-semibold text-[#0b0b0a] transition-colors hover:bg-[#c4ee54] ${focusRing}`}
                 >
                   Open Stockwise
                   <ArrowUpRight aria-hidden="true" className="size-4" />
-                </a>
+                </ActionButton>
               </div>
             </div>
             <ShelfIllustration className="w-full max-w-lg justify-self-center opacity-80 md:max-w-none" />

@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { ExternalLink } from "lucide-react";
 import { useOptimole } from "../utils/useOptimole";
 import OptimoleImage from "./OptimoleImage";
+import ActionButton from "@/components/ui/action-button";
 
 const Projects = () => {
   const ref = useRef(null);
@@ -101,17 +102,14 @@ const Projects = () => {
                   {project.TechStack}
                 </div>
                 {/* Live Project Button */}
-                <motion.a
+                <ActionButton
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className={`inline-flex items-center space-x-2 rounded-full bg-teal-900 px-6 py-3 font-medium text-white transition-colors hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800`}
                 >
-                  <ExternalLink size={18} />
-                  <span>View Live</span>
-                </motion.a>
+                  <ExternalLink aria-hidden="true" size={18} />
+                  View Live
+                </ActionButton>
               </div>
             </motion.div>
           ))}

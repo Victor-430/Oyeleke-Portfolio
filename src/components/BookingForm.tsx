@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Calendar as CalendarIcon, Clock, Mail } from "lucide-react";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
+import ActionButton from "@/components/ui/action-button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Calendar } from "@/components/ui/calendar";
@@ -231,31 +232,26 @@ Best regards
           </div>
 
           <div className="flex flex-col gap-4 pt-4 sm:flex-row">
-            <Button
-              type="button"
-              variant="outline"
+            <ActionButton
+              variant="light"
+              size="sm"
               onClick={onClose}
-              className="flex-1 border-slate-300 bg-white text-slate-900 hover:bg-slate-100"
+              className="sm:flex-1"
             >
               Cancel
-            </Button>
-            <Button
+            </ActionButton>
+            <ActionButton
               type="submit"
+              size="sm"
               disabled={isSubmitting}
-              className="flex-1 bg-teal-900 text-white hover:bg-teal-800"
+              className="sm:flex-1"
             >
-              {isSubmitting ? (
-                <>
-                  <Mail className="mr-2 h-4 w-4 animate-spin" />
-                  Sending...
-                </>
-              ) : (
-                <>
-                  <Mail className="mr-2 h-4 w-4" />
-                  Send Booking Request
-                </>
-              )}
-            </Button>
+              <Mail
+                aria-hidden="true"
+                className={`size-4 ${isSubmitting ? "animate-spin" : ""}`}
+              />
+              {isSubmitting ? "Sending..." : "Send Booking Request"}
+            </ActionButton>
           </div>
         </form>
       </DialogContent>

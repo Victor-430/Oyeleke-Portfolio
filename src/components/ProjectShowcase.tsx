@@ -7,6 +7,7 @@ import {
 } from "motion/react";
 import { Link } from "react-router";
 import { ArrowUpRight, Monitor, Smartphone, RotateCw } from "lucide-react";
+import ActionButton from "@/components/ui/action-button";
 import { FlipCard } from "@/components/ui/flip-card";
 import laptopFrame from "@/assets/laptop-front.webp";
 import stockwiseDesktop from "@/assets/stockwise-desktop.webp";
@@ -203,15 +204,16 @@ export default function ProjectShowcase({
                 See how it's built
               </Link>
             )}
-            <a
+            <ActionButton
+              variant="light"
+              size="sm"
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 shrink-0 items-center gap-2 self-start rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-900 transition-colors hover:border-teal-800 hover:text-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
             >
-              Visit project{" "}
+              Visit project
               <ArrowUpRight aria-hidden="true" className="size-4" />
-            </a>
+            </ActionButton>
           </div>
         </div>
         <motion.div
@@ -253,14 +255,14 @@ export default function ProjectShowcase({
               {showingMobile ? "Mobile preview" : "Desktop preview"}
             </span>
             {hasMobile && (
-              <button
-                type="button"
+              <ActionButton
+                variant="light"
+                size="sm"
                 onClick={() => setFlipped(!showingMobile)}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-200 px-4 text-teal-800 transition-colors hover:border-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
               >
                 <RotateCw aria-hidden="true" className="size-4" />
                 {showingMobile ? "Show laptop" : "Show phone"}
-              </button>
+              </ActionButton>
             )}
           </div>
         </motion.div>

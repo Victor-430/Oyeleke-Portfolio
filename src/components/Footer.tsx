@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { lazy, Suspense, useState } from "react";
 import { toast } from "react-toastify";
+import ActionButton from "@/components/ui/action-button";
 
 // The form pulls in the calendar and dialog code, so download it only when needed.
 const loadBookingForm = () => import("./BookingForm");
@@ -112,16 +113,13 @@ const Footer = () => {
             <p className="mb-4 text-slate-600">
               Have a project in mind? Tell me what you need.
             </p>
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+            <ActionButton
               onPointerEnter={preloadBooking}
               onFocus={preloadBooking}
               onClick={openBooking}
-              className="rounded-full bg-teal-900 px-8 py-3 font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
             >
               Book a project conversation
-            </motion.button>
+            </ActionButton>
           </motion.div>
         </div>
       </footer>
