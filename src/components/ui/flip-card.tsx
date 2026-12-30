@@ -1,7 +1,22 @@
 "use client";
 
-import { useState, type ReactNode, type PointerEvent } from "react";
-import { motion, useReducedMotion, useSpring } from "motion/react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type PointerEvent,
+} from "react";
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
 import { cn } from "@/lib/utils";
 import "./flip-card.css";
 
@@ -18,6 +33,8 @@ export interface FlipCardProps {
   stiffness?: number;
   damping?: number;
   ariaLabel?: string;
+  /** Pass a motion value to animate surrounding layout with the flip (0–180). */
+  angle?: MotionValue<number>;
   className?: string;
 }
 
@@ -35,6 +52,7 @@ export function FlipCard({
   stiffness = 170,
   damping = 24,
   ariaLabel = "Show mobile project preview",
+  angle: externalAngle,
   className,
 }: FlipCardProps) {
   const reduceMotion = useReducedMotion();
@@ -43,6 +61,66 @@ export function FlipCard({
   const shown = canFlip && (flipped ?? inner);
   const tiltX = useSpring(0, { stiffness: 240, damping: 24 });
   const tiltY = useSpring(0, { stiffness: 240, damping: 24 });
+  const ownAngle = useMotionValue(shown ? 180 : 0);
+  const angle = externalAngle ?? ownAngle;
+  const rotorTransform = useTransform(angle, (a) =>
+    axis === "x" ? `rotateX(${a}deg)` : `rotateY(${a}deg)`,
+  );
+  // Each side gets its own height. The back is never shorter than the front, so
+  // the card only grows when a tall back needs the room.
+  const frontContent = useRef<HTMLDivElement>(null);
+  const backContent = useRef<HTMLDivElement>(null);
+  const [heights, setHeights] = useState<{ front: number; back: number }>();
+  useLayoutEffect(() => {
+    const frontEl = frontContent.current;
+    const backEl = backContent.current;
+    if (!canFlip || !frontEl || !backEl) {
+      setHeights(undefined);
+      return;
+    }
+    const measure = () => {
+      const front = frontEl.offsetHeight;
+      const back = Math.max(front, backEl.offsetHeight);
+      setHeights((prev) =>
+        prev?.front === front && prev.back === back ? prev : { front, back },
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(frontEl);
+    observer.observe(backEl);
+    return () => observer.disconnect();
+  }, [canFlip]);
+  // Resize only while the front is facing, so the back always fits when visible.
+  const turningHeight = useTransform(angle, (a) => {
+    if (!heights) return "auto";
+    const progress = Math.min(Math.max(a / 90, 0), 1);
+    return `${heights.front + (heights.back - heights.front) * progress}px`;
+  });
+  const restingHeight = shown ? heights?.back : heights?.front;
+  // 3D is only needed while turning. At rest on the back, both rotations
+  // cancel out, so render it flat: mobile GPUs can clip a resting 3D layer.
+  const [settledOnBack, setSettledOnBack] = useState(shown);
+  const flatBack = shown && settledOnBack;
+
+  useEffect(() => {
+    const target = !reduceMotion && shown ? 180 : 0;
+    if (!shown) setSettledOnBack(false);
+    if (angle.get() === target || reduceMotion) {
+      angle.set(target);
+      if (shown) setSettledOnBack(true);
+      return;
+    }
+    const controls = animate(angle, target, {
+      type: "spring",
+      stiffness,
+      damping,
+      onComplete: () => {
+        if (shown) setSettledOnBack(true);
+      },
+    });
+    return () => controls.stop();
+  }, [angle, shown, reduceMotion, stiffness, damping]);
 
   const resetTilt = () => {
     tiltX.set(0);
@@ -63,7 +141,11 @@ export function FlipCard({
 
   return (
     <div
-      className={cn("project-flip-card", className)}
+      className={cn(
+        "project-flip-card",
+        flatBack && "project-flip-card--flat",
+        className,
+      )}
       style={{ perspective }}
       onPointerMove={onPointerMove}
       onPointerLeave={resetTilt}
@@ -74,24 +156,24 @@ export function FlipCard({
       >
         <motion.div
           className="project-flip-card__rotor"
-          initial={false}
-          animate={{
-            rotateX: !reduceMotion && axis === "x" && shown ? 180 : 0,
-            rotateY: !reduceMotion && axis === "y" && shown ? 180 : 0,
+          style={{
+            height: reduceMotion ? (restingHeight ?? "auto") : turningHeight,
+            transform: reduceMotion || flatBack ? "none" : rotorTransform,
           }}
-          transition={
-            reduceMotion
-              ? { duration: 0 }
-              : { type: "spring", stiffness, damping }
-          }
         >
           <div
             className="project-flip-card__face"
             aria-hidden={shown}
             inert={shown}
-            style={reduceMotion && shown ? { visibility: "hidden" } : undefined}
+            style={
+              (reduceMotion || flatBack) && shown
+                ? { visibility: "hidden" }
+                : undefined
+            }
           >
-            {front}
+            <div ref={frontContent} className="min-w-0">
+              {front}
+            </div>
           </div>
           {canFlip && (
             <div
@@ -99,13 +181,16 @@ export function FlipCard({
               aria-hidden={!shown}
               inert={!shown}
               style={{
-                transform: reduceMotion
-                  ? "none"
-                  : `rotate${axis.toUpperCase()}(180deg)`,
+                transform:
+                  reduceMotion || flatBack
+                    ? "none"
+                    : `rotate${axis.toUpperCase()}(180deg)`,
                 visibility: reduceMotion && !shown ? "hidden" : undefined,
               }}
             >
-              {back}
+              <div ref={backContent} className="min-w-0">
+                {back}
+              </div>
             </div>
           )}
         </motion.div>
