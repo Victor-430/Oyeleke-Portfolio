@@ -1,0 +1,73 @@
+.project-flip-card {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  touch-action: pan-y;
+}
+
+.project-flip-card__tilt,
+.project-flip-card__rotor {
+  display: grid;
+  transform-style: preserve-3d;
+}
+
+.project-flip-card__rotor {
+  grid-template-rows: 100%;
+}
+
+.project-flip-card__face {
+  display: grid;
+  align-content: center;
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Resting on the back face: no 3D context, so it composites like a normal layer. */
+.project-flip-card--flat .project-flip-card__tilt,
+.project-flip-card--flat .project-flip-card__rotor {
+  transform-style: flat;
+}
+
+.project-flip-card--flat .project-flip-card__face {
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+}
+
+.project-flip-card__face img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.project-flip-card__trigger {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border-radius: 1.5rem;
+  background: transparent;
+}
+
+.project-flip-card__trigger:focus-visible {
+  outline: 2px solid #115e59;
+  outline-offset: 6px;
+}
+
+/* Also respond immediately if the preference changes during a running flip. */
+@media (prefers-reduced-motion: reduce) {
+  .project-flip-card__tilt,
+  .project-flip-card__rotor,
+  .project-flip-card__face {
+    transform: none !important;
+  }
+
+  .project-flip-card__face[aria-hidden="true"] {
+    visibility: hidden;
+  }
+
+  .project-flip-card__face[aria-hidden="false"] {
+    visibility: visible;
+  }
+}

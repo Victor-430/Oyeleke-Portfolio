@@ -42,15 +42,18 @@ const TechStack = () => {
   ];
 
   return (
-    <section ref={ref} className="bg-[#1B4242] px-6 py-20">
-      <div className="container mx-auto">
+    <section
+      ref={ref}
+      className="border-t border-slate-100 bg-transparent px-6 py-24 sm:py-32"
+    >
+      <div className="mx-auto max-w-6xl">
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
           transition={{ duration: 0.8 }}
           className="mb-16 text-center"
         >
-          <h2 className="mb-6 bg-gradient-to-r from-[#5C8374] to-[#9EC8B9] bg-clip-text text-4xl font-bold text-transparent md:text-5xl">
+          <h2 className="mb-6 text-4xl font-bold text-slate-950 md:text-5xl">
             Technologies & Tools
           </h2>
         </motion.div>
@@ -65,10 +68,14 @@ const TechStack = () => {
               }
               transition={{ duration: 0.6, delay: index * 0.1 }}
               whileHover={{ scale: 1.1, y: -10 }}
-              className="cursor-pointer rounded-xl bg-[#092635] p-6 text-center transition-all duration-300 hover:bg-gradient-to-br hover:from-[#5C8374] hover:to-[#9EC8B9]"
+              className="rounded-xl border border-slate-200 bg-white p-6 text-center transition-all duration-300 hover:border-teal-700"
             >
-              <img className="" src={tech.icon} alt={tech.name} />
-              <h3 className="font-semibold text-white">{tech.name}</h3>
+              <img
+                className="mx-auto mb-5 h-16 w-16 object-contain"
+                src={tech.icon}
+                alt={tech.name}
+              />
+              <h3 className="font-semibold text-slate-900">{tech.name}</h3>
             </motion.div>
           ))}
         </div>
