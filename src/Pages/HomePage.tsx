@@ -4,9 +4,7 @@ import Hero from "../components/Hero";
 import ProjectShowcase from "../components/ProjectShowcase";
 import TechStack from "../components/TechStack";
 import DevelopmentApproach from "../components/DevelopmentApproach";
-import Collaborations from "../components/Collaborations";
 import Projects from "../components/Projects";
-import SoftSkills from "../components/SoftSkills";
 import About from "../components/About";
 import Footer from "../components/Footer";
 
@@ -34,8 +32,6 @@ const HomePage = () => {
         <Projects />
         <TechStack />
         <DevelopmentApproach />
-        <Collaborations />
-        <SoftSkills />
         <About />
         <Footer />
       </Suspense>
