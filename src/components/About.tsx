@@ -1,16 +1,11 @@
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
+import HobbiesFolder from "./HobbiesFolder";
 
 const About = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
-
-  const interests = [
-    { name: "Reading Books", icon: "📚" },
-    { name: "Playing Guitar", icon: "🎸" },
-    { name: "Movies", icon: "🎬" },
-  ];
 
   return (
     <section
@@ -61,36 +56,16 @@ const About = () => {
             </div>
           </motion.div>
 
-          {/* Interests Grid */}
+          {/* Hobbies */}
           <motion.div
             initial={{ opacity: 0, x: 50 }}
             animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 50 }}
             transition={{ duration: 0.8, delay: 0.4 }}
           >
-            <h3 className="mb-8 text-center text-2xl font-bold text-teal-800">
+            <h3 className="text-center text-2xl font-bold text-teal-800">
               When I'm Not Coding
             </h3>
-            <div className="grid grid-cols-2 gap-6">
-              {interests.map((interest, index) => (
-                <motion.div
-                  key={interest.name}
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={
-                    isInView
-                      ? { opacity: 1, scale: 1 }
-                      : { opacity: 0, scale: 0.8 }
-                  }
-                  transition={{ duration: 0.6, delay: 0.6 + index * 0.1 }}
-                  whileHover={{ scale: 1.1, rotate: 5 }}
-                  className="cursor-pointer rounded-xl border border-slate-200 bg-white p-6 text-center"
-                >
-                  <div className="mb-3 text-4xl">{interest.icon}</div>
-                  <h4 className="font-semibold text-slate-900">
-                    {interest.name}
-                  </h4>
-                </motion.div>
-              ))}
-            </div>
+            <HobbiesFolder load={isInView} />
           </motion.div>
         </div>
 
