@@ -40,7 +40,7 @@ export default function IdBadge({ className }: { className?: string }) {
   return (
     <div
       role="img"
-      aria-label="ID badge on a lanyard with a photo of Oyeleke Victor, Software Engineer (React), Lagos, Nigeria. On the back: I help businesses and product teams turn ideas and Figma designs into responsive, accessible React applications that are easy to use and maintain."
+      aria-label="ID badge on a lanyard with a photo of Oyeleke Victor, Software Engineer (React), Lagos, Nigeria. On the back: I turn ideas into intuitive digital experiences, leaving a lasting impression and a seamless product experience."
       className={cn("relative", className)}
     >
       <div className="absolute inset-0">

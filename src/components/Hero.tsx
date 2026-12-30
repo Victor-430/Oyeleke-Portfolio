@@ -23,9 +23,10 @@ const Hero = () => {
         >
           <h1
             id="hero-heading"
-            className="text-balance text-4xl font-semibold leading-[1.1] tracking-tight text-slate-950 sm:text-6xl xl:text-7xl"
+            className="whitespace-nowrap text-[clamp(1.375rem,7.4vw,3.5rem)] font-semibold leading-[1.1] tracking-tight text-slate-950 lg:text-[clamp(2.5rem,4.3vw,3.5rem)]"
           >
-            Your designs, built into fast, intuitive web experiences.
+            <span className="block">Architect. Design. Build.</span>{" "}
+            <span className="block">Digital experiences.</span>
           </h1>
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row lg:justify-start">
             <ActionButton
