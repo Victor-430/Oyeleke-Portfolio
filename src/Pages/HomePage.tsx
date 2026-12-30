@@ -3,7 +3,7 @@ import { SonarGrid } from "@/components/ui/sonar-grid";
 import Hero from "../components/Hero";
 import ProjectShowcase from "../components/ProjectShowcase";
 import TechStack from "../components/TechStack";
-import DevelopmentApproach from "../components/DevelopmentApproach";
+import Workflow from "../components/Workflow";
 import Projects from "../components/Projects";
 import About from "../components/About";
 import Footer from "../components/Footer";
@@ -31,7 +31,7 @@ const HomePage = () => {
         <ProjectShowcase />
         <Projects />
         <TechStack />
-        <DevelopmentApproach />
+        <Workflow />
         <About />
         <Footer />
       </Suspense>
