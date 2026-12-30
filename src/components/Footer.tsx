@@ -1,10 +1,29 @@
 import { motion } from "framer-motion";
-import { useState } from "react";
-import BookingForm from "./BookingForm";
+import { lazy, Suspense, useState } from "react";
+import { toast } from "react-toastify";
+
+// The form pulls in the calendar and dialog code, so download it only when needed.
+const loadBookingForm = () => import("./BookingForm");
+const BookingForm = lazy(loadBookingForm);
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
   const [isBookingOpen, setIsBookingOpen] = useState(false);
+  // Stays mounted after the first open, to keep typed details and the close animation.
+  const [bookingLoaded, setBookingLoaded] = useState(false);
+
+  const preloadBooking = () => {
+    loadBookingForm().catch(() => {});
+  };
+  const openBooking = async () => {
+    try {
+      await loadBookingForm();
+      setBookingLoaded(true);
+      setIsBookingOpen(true);
+    } catch {
+      toast.error("The booking form couldn't load. Please try again.");
+    }
+  };
 
   const socialLinks = [
     {
@@ -31,8 +50,8 @@ const Footer = () => {
 
   return (
     <>
-      <footer className="border-t border-[#1B4242] bg-[#092635] px-6 py-12">
-        <div className="container mx-auto">
+      <footer className="border-t border-slate-200 bg-transparent px-6 py-20">
+        <div className="mx-auto max-w-6xl">
           <div className="grid items-center gap-8 md:grid-cols-3">
             {/* Brand */}
             <motion.div
@@ -41,10 +60,10 @@ const Footer = () => {
               transition={{ duration: 0.6 }}
               className="text-center md:text-left"
             >
-              <h3 className="mb-2 bg-gradient-to-r from-[#5C8374] to-[#9EC8B9] bg-clip-text text-2xl font-bold text-transparent">
+              <h3 className="mb-2 text-2xl font-bold text-slate-950">
                 Oyeleke Victor
               </h3>
-              <p className="text-gray-300">Frontend Developer</p>
+              <p className="text-slate-600">Software Engineer (React)</p>
             </motion.div>
 
             {/* Social Links */}
@@ -60,13 +79,9 @@ const Footer = () => {
                   href={link.url}
                   whileHover={{ scale: 1.2, y: -5 }}
                   whileTap={{ scale: 0.9 }}
-                  className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1B4242] text-2xl transition-all duration-300 hover:bg-gradient-to-r hover:from-[#5C8374] hover:to-[#9EC8B9]"
+                  className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-2xl transition-all duration-300 hover:border-teal-700"
                 >
-                    <img
-                    src={link.icon}
-                    alt={link.name}
-                    className="h-6 w-8"
-                  />
+                  <img src={link.icon} alt={link.name} className="h-6 w-8" />
                 </motion.a>
               ))}
             </motion.div>
@@ -78,10 +93,10 @@ const Footer = () => {
               transition={{ duration: 0.6, delay: 0.4 }}
               className="text-center md:text-right"
             >
-              <p className="text-gray-300">
+              <p className="text-slate-600">
                 © {currentYear} Oyeleke Victor. All rights reserved.
               </p>
-              <p className="mt-2 text-sm tracking-wider text-gray-400">
+              <p className="mt-2 text-sm tracking-wider text-slate-500">
                 Built with React & Framer Motion
               </p>
             </motion.div>
@@ -92,27 +107,33 @@ const Footer = () => {
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.6 }}
-            className="mt-8 border-t border-[#1B4242] pt-8 text-center"
+            className="mt-8 border-t border-slate-200 pt-8 text-center"
           >
-            <p className="mb-4 text-gray-300">
-              Let's create something amazing together!
+            <p className="mb-4 text-slate-600">
+              Have a project in mind? Tell me what you need.
             </p>
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              onClick={() => setIsBookingOpen(true)}
-              className="rounded-lg bg-gradient-to-r from-[#1B4242] to-[#5C8374] px-8 py-3 font-medium text-white transition-all duration-300 hover:shadow-lg"
+              onPointerEnter={preloadBooking}
+              onFocus={preloadBooking}
+              onClick={openBooking}
+              className="rounded-full bg-teal-900 px-8 py-3 font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
             >
-              Get In Touch
+              Book a project conversation
             </motion.button>
           </motion.div>
         </div>
       </footer>
 
-      <BookingForm
-        isOpen={isBookingOpen}
-        onClose={() => setIsBookingOpen(false)}
-      />
+      {bookingLoaded && (
+        <Suspense fallback={null}>
+          <BookingForm
+            isOpen={isBookingOpen}
+            onClose={() => setIsBookingOpen(false)}
+          />
+        </Suspense>
+      )}
     </>
   );
 };
