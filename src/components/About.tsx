@@ -36,22 +36,22 @@ const About = () => {
                 My Story
               </h3>
               <p className="mb-6 text-lg leading-relaxed text-slate-600">
-                I convert designs into webpages that are beautiful, responsive,
-                scalable, and performant. I am a fun person to work with and I
-                enjoy solving problems. I am also curious about things and
-                always eager to learn new technologies and approaches.
+                I'm a software engineer who takes products from an idea to
+                something people can use. I start with what the product needs to
+                do, plan how it should hold up when things go wrong, then build
+                an interface that feels simple.
               </p>
               <p className="mb-6 text-lg leading-relaxed text-slate-600">
-                I love frontend development because i am able to convert visual
-                designs into a product that the user can interact with. Frontend
-                isn't just about coding for me, it is a way for me to express my
-                creativity and art to a wider audience.
+                Frontend is where I feel most at home. I love turning a visual
+                design into a product people can interact with, and it's how I
+                share my creativity with a wider audience. I'm curious, fun to
+                work with and always eager to learn, including how to use AI
+                agents to work faster without cutting corners.
               </p>
               <p className="text-lg leading-relaxed text-slate-600">
-                When I'm not coding, I love reading books to expand my knowledge
-                and playing the guitar to unwind and express my creativity.
-                These hobbies help me maintain a balanced perspective and often
-                inspire my approach to development.
+                Away from the keyboard, I read to expand my knowledge and play
+                the guitar to unwind. Both keep me balanced and often inspire
+                how I build.
               </p>
             </div>
           </motion.div>
@@ -62,49 +62,9 @@ const About = () => {
             animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 50 }}
             transition={{ duration: 0.8, delay: 0.4 }}
           >
-            <h3 className="text-center text-2xl font-bold text-teal-800">
-              When I'm Not Coding
-            </h3>
             <HobbiesFolder load={isInView} />
           </motion.div>
         </div>
-
-        {/* Values Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
-          transition={{ duration: 0.8, delay: 0.8 }}
-          className="mt-16 text-center"
-        >
-          <div className="rounded-2xl border border-slate-200 bg-white p-8">
-            <h3 className="mb-6 text-2xl font-bold text-slate-900">
-              Core Values
-            </h3>
-            <div className="grid gap-6 md:grid-cols-3">
-              <div className="space-y-2">
-                <div className="text-3xl">🎯</div>
-                <h4 className="font-semibold text-teal-800">Quality</h4>
-                <p className="text-sm text-slate-600">
-                  Delivering excellence in every project
-                </p>
-              </div>
-              <div className="space-y-2">
-                <div className="text-3xl">🚀</div>
-                <h4 className="font-semibold text-teal-800">Innovation</h4>
-                <p className="text-sm text-slate-600">
-                  Embracing new technologies and methods
-                </p>
-              </div>
-              <div className="space-y-2">
-                <div className="text-3xl">🤝</div>
-                <h4 className="font-semibold text-teal-800">Collaboration</h4>
-                <p className="text-sm text-slate-600">
-                  Building strong partnerships and teams
-                </p>
-              </div>
-            </div>
-          </div>
-        </motion.div>
       </div>
     </section>
   );
