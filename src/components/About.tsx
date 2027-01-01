@@ -8,6 +8,19 @@ import DecayCard from "@/components/ui/DecayCard";
 const ABOUT_IMAGE =
   "https://images.unsplash.com/photo-1778849097774-0ab2a873a858?w=900&q=80&auto=format&fit=crop";
 
+/*
+ * DecayCard draws its photo at 5/6 of its box (the rest is room for the tears),
+ * so the box is 120% wide and pulled in 10% on each side. That way the photo
+ * lines up with the column. It keeps the 4:5 shape the shader expects.
+ * The story text is stretched over the whole photo instead of only the bottom.
+ */
+const storyCardClass = [
+  "!-mx-[10%] !h-auto !w-[120%] aspect-[4/5]",
+  "[&_.decay-card__content]:top-[8.33%] [&_.decay-card__content]:isolate",
+  "[&_.decay-card__content]:flex [&_.decay-card__content]:flex-col",
+  "[&_.decay-card__content]:justify-end [&_.decay-card__content]:p-5 sm:[&_.decay-card__content]:p-7",
+].join(" ");
+
 const About = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
@@ -15,7 +28,7 @@ const About = () => {
   return (
     <section
       ref={ref}
-      className="border-t border-slate-100 bg-transparent px-6 py-24 sm:py-32"
+      className="overflow-x-clip border-t border-slate-100 bg-transparent px-6 py-24 sm:py-32"
     >
       <div className="mx-auto max-w-6xl">
         <motion.div
@@ -30,48 +43,15 @@ const About = () => {
         </motion.div>
 
         <div className="grid items-center gap-12 md:grid-cols-2">
-          {/* Text Content */}
+          {/* My Story, written over the DecayCard photo */}
           <motion.div
             initial={{ opacity: 0, x: -50 }}
             animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -50 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-          >
-            <div className="rounded-2xl border border-slate-200 bg-white p-8">
-              <h3 className="mb-6 text-2xl font-bold text-teal-800">
-                My Story
-              </h3>
-              <p className="mb-6 text-lg leading-relaxed text-slate-600">
-                I'm a software engineer who takes products from an idea to
-                something people can use. I start with what the product needs to
-                do, plan how it should hold up when things go wrong, then build
-                an interface that feels simple.
-              </p>
-              <p className="mb-6 text-lg leading-relaxed text-slate-600">
-                Frontend is where I feel most at home. I love turning a visual
-                design into a product people can interact with, and it's how I
-                share my creativity with a wider audience. I'm curious, fun to
-                work with and always eager to learn, including how to use AI
-                agents to work faster without cutting corners.
-              </p>
-              <p className="text-lg leading-relaxed text-slate-600">
-                Away from the keyboard, I read to expand my knowledge and play
-                the guitar to unwind. Both keep me balanced and often inspire
-                how I build.
-              </p>
-            </div>
-          </motion.div>
-
-          {/* Hobbies */}
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 50 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className="flex flex-col items-center gap-4"
+            className="mx-auto w-full max-w-md"
           >
             <DecayCard
               image={ABOUT_IMAGE}
-              width={300}
-              height={400}
               intensity={0.5}
               sensitivity={0.5}
               hoverDecay={0.05}
@@ -80,15 +60,49 @@ const About = () => {
               grain={0.25}
               detail={5}
               pattern={4}
-              travel={30}
-              tilt={8}
+              travel={20}
+              tilt={4}
               scope="window"
               radius={16}
+              className={storyCardClass}
             >
-              <h3 className="text-xl font-semibold drop-shadow">
-                Builder, reader, guitarist
+              {/* Soft dark wash behind the text so it reads on any photo */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-4 -z-10 rounded-2xl bg-slate-950/60 shadow-[0_0_40px_28px_rgba(2,6,23,0.6)]"
+              />
+              <h3 className="mb-3 text-xl font-bold text-teal-300 sm:mb-5 sm:text-2xl">
+                My Story
               </h3>
+              <div className="space-y-3 text-[0.8125rem] leading-relaxed text-slate-100 sm:space-y-4 sm:text-base">
+                <p>
+                  I'm a software engineer who takes products from an idea to
+                  something people can use. I start with what the product needs
+                  to do, plan how it should hold up when things go wrong, then
+                  build an interface that feels simple.
+                </p>
+                <p>
+                  Frontend is where I feel most at home. I love turning a visual
+                  design into a product people can interact with, and it's how I
+                  share my creativity with a wider audience. I'm curious, fun to
+                  work with and always eager to learn, including how to use AI
+                  agents to work faster without cutting corners.
+                </p>
+                <p>
+                  Away from the keyboard, I read to expand my knowledge and play
+                  the guitar to unwind. Both keep me balanced and often inspire
+                  how I build.
+                </p>
+              </div>
             </DecayCard>
+          </motion.div>
+
+          {/* Hobbies */}
+          <motion.div
+            initial={{ opacity: 0, x: 50 }}
+            animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 50 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+          >
             <HobbiesFolder load={isInView} />
           </motion.div>
         </div>
