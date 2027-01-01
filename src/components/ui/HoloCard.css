@@ -50,6 +50,7 @@
   border-radius: var(--hc-radius);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  isolation: isolate;
 }
 
 .holo-card__face--back {
@@ -60,6 +61,7 @@
 .holo-card__face canvas {
   position: absolute;
   inset: 0;
+  z-index: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -86,13 +88,28 @@
   aspect-ratio: auto;
 }
 
-.holo-card[data-has-content] .holo-card__rotor,
+.holo-card[data-has-content] .holo-card__shadow {
+  inset: 2% 0% -6%;
+  z-index: 0;
+  background: rgba(2, 6, 23, 0.45);
+  filter: blur(28px);
+}
+
+.holo-card[data-has-content] .holo-card__rotor {
+  position: relative;
+  z-index: 1;
+}
+
 .holo-card[data-has-content] .holo-card__face--front {
   position: relative;
+  box-shadow:
+    0 20px 45px -12px rgba(2, 6, 23, 0.45),
+    0 8px 20px -6px rgba(15, 61, 58, 0.3);
 }
 
 .holo-card__content {
   position: relative;
-  z-index: 1;
+  z-index: 2;
+  transform: translateZ(0);
   pointer-events: none;
 }

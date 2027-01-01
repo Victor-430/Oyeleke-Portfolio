@@ -306,6 +306,7 @@ const compile = (gl, type, source) => {
 export default function HoloCard({
   image,
   backImage,
+  surface,
   alt = '',
   preset = 'bursts',
   intensity = 0.85,
@@ -337,9 +338,15 @@ export default function HoloCard({
   const [ratio, setRatio] = useState(CARD_RATIO);
   const [ready, setReady] = useState(false);
   const [flipped, setFlipped] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
   const flippable = Boolean(backImage);
   // role="img" would hide the text inside from screen readers, so drop it when there is content.
   const hasContent = children != null && children !== false;
+  const surfaceStart = Array.isArray(surface) ? surface[0] : surface;
+  const surfaceEnd = Array.isArray(surface) ? surface[1] ?? surface[0] : surface;
+  const surfaceBg = surfaceStart
+    ? `linear-gradient(155deg, ${surfaceStart} 0%, ${surfaceEnd} 100%)`
+    : undefined;
 
   settingsRef.current = {
     preset: Math.max(0, PRESETS.indexOf(preset)),
@@ -361,8 +368,9 @@ export default function HoloCard({
   });
 
   useEffect(() => {
-    loadRef.current?.(image);
-  }, [image]);
+    setImgFailed(false);
+    loadRef.current?.(image, surfaceStart, surfaceEnd);
+  }, [image, surfaceStart, surfaceEnd]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -562,10 +570,41 @@ export default function HoloCard({
       wake();
     };
 
-    loadRef.current = src => {
+    loadRef.current = (src, startColor, endColor) => {
       textureReady = false;
       setReady(false);
-      if (!src) return;
+      if (!src) {
+        if (!startColor || !gl || !program) return;
+        const offscreen = document.createElement('canvas');
+        offscreen.width = 256;
+        offscreen.height = 256;
+        const ctx = offscreen.getContext('2d');
+        if (!ctx) return;
+        const grad = ctx.createLinearGradient(0, 0, 180, 256);
+        grad.addColorStop(0, startColor);
+        grad.addColorStop(1, endColor || startColor);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 256, 256);
+        const glow = ctx.createRadialGradient(56, 44, 0, 56, 44, 180);
+        glow.addColorStop(0, 'rgba(204, 251, 241, 0.14)');
+        glow.addColorStop(1, 'rgba(204, 251, 241, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, 256, 256);
+        try {
+          gl.bindTexture(gl.TEXTURE_2D, texture);
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, offscreen);
+          gl.generateMipmap(gl.TEXTURE_2D);
+          textureReady = true;
+          setReady(true);
+          draw();
+          wake();
+        } catch {
+          textureReady = false;
+        }
+        return;
+      }
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.decoding = 'async';
@@ -589,7 +628,7 @@ export default function HoloCard({
       };
       img.src = src;
     };
-    loadRef.current(image);
+    loadRef.current(image, surfaceStart, surfaceEnd);
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(canvas);
@@ -667,8 +706,13 @@ export default function HoloCard({
     >
       {shadow ? <span ref={shadowRef} className="holo-card__shadow" aria-hidden="true" /> : null}
       <div ref={rotorRef} className="holo-card__rotor">
-        <div className="holo-card__face holo-card__face--front">
-          {image ? <img src={image} alt="" draggable={false} /> : null}
+        <div
+          className="holo-card__face holo-card__face--front"
+          style={surfaceBg ? { background: surfaceBg } : undefined}
+        >
+          {image && !imgFailed ? (
+            <img src={image} alt="" draggable={false} onError={() => setImgFailed(true)} />
+          ) : null}
           <canvas ref={canvasRef} />
           {hasContent ? <div className="holo-card__content">{children}</div> : null}
         </div>

@@ -1,6 +1,5 @@
 import { motion, useInView, useReducedMotion } from "motion/react";
 import { useRef } from "react";
-import aboutCardBg from "@/assets/about-card-bg.png";
 import HoloCard from "@/components/ui/HoloCard";
 import HobbiesFolder from "./HobbiesFolder";
 
@@ -36,7 +35,7 @@ const About = () => {
         </motion.div>
 
         <div className="grid items-center gap-12 md:grid-cols-2">
-          {/* My Story inside the interactive holographic card */}
+          {/* Bio inside the interactive holographic card */}
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, x: -50 }}
             animate={
@@ -48,14 +47,14 @@ const About = () => {
             className="mx-auto w-full max-w-lg"
           >
             <HoloCard
-              image={aboutCardBg}
+              surface={["#134e4a", "#092524"]}
               preset="shards"
               foilColor="#ccfbf1"
-              intensity={0.45}
+              intensity={0.35}
               scale={1}
-              edgeSparkle={0.85}
+              edgeSparkle={0.9}
               frame={2.5}
-              glare={0.45}
+              glare={0.25}
               tiltMax={8}
               hoverScale={1.02}
               radius={18}
@@ -64,31 +63,25 @@ const About = () => {
               shadow
               className="mx-auto"
             >
-              <div className="p-7 sm:p-9">
-                <h3 className="mb-5 text-2xl font-bold text-teal-200 drop-shadow-sm">
-                  My Story
-                </h3>
-                <div className="space-y-4 text-base leading-relaxed text-slate-100 drop-shadow-sm sm:text-lg">
-                  <p>
-                    I'm a software engineer who takes products from an idea to
-                    something people can use. I start with what the product
-                    needs to do, plan how it should hold up when things go
-                    wrong, then build an interface that feels simple.
-                  </p>
-                  <p>
-                    Frontend is where I feel most at home. I love turning a
-                    visual design into a product people can interact with, and
-                    it's how I share my creativity with a wider audience. I'm
-                    curious, fun to work with and always eager to learn,
-                    including how to use AI agents to work faster without
-                    cutting corners.
-                  </p>
-                  <p>
-                    Away from the keyboard, I read to expand my knowledge and
-                    play the guitar to unwind. Both keep me balanced and often
-                    inspire how I build.
-                  </p>
-                </div>
+              <div className="space-y-4 p-7 text-base leading-relaxed text-white [text-shadow:0_1px_10px_rgba(2,6,23,0.65)] sm:p-9 sm:text-lg">
+                <p>
+                  I'm a software engineer who takes products from an idea to
+                  something people can use. I start with what the product needs
+                  to do, plan how it should hold up when things go wrong, then
+                  build an interface that feels simple.
+                </p>
+                <p>
+                  Frontend is where I feel most at home. I love turning a visual
+                  design into a product people can interact with, and it's how I
+                  share my creativity with a wider audience. I'm curious, fun to
+                  work with and always eager to learn, including how to use AI
+                  agents to work faster without cutting corners.
+                </p>
+                <p>
+                  Away from the keyboard, I read to expand my knowledge and play
+                  the guitar to unwind. Both keep me balanced and often inspire
+                  how I build.
+                </p>
               </div>
             </HoloCard>
           </motion.div>
