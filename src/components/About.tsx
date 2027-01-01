@@ -2,6 +2,11 @@ import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
 import HobbiesFolder from "./HobbiesFolder";
+import DecayCard from "@/components/ui/DecayCard";
+
+// Placeholder photo: swap for your own image (a local import works too).
+const ABOUT_IMAGE =
+  "https://images.unsplash.com/photo-1778849097774-0ab2a873a858?w=900&q=80&auto=format&fit=crop";
 
 const About = () => {
   const ref = useRef(null);
@@ -61,7 +66,29 @@ const About = () => {
             initial={{ opacity: 0, x: 50 }}
             animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 50 }}
             transition={{ duration: 0.8, delay: 0.4 }}
+            className="flex flex-col items-center gap-4"
           >
+            <DecayCard
+              image={ABOUT_IMAGE}
+              width={300}
+              height={400}
+              intensity={0.5}
+              sensitivity={0.5}
+              hoverDecay={0.05}
+              recovery={0.6}
+              idle={0.35}
+              grain={0.25}
+              detail={5}
+              pattern={4}
+              travel={30}
+              tilt={8}
+              scope="window"
+              radius={16}
+            >
+              <h3 className="text-xl font-semibold drop-shadow">
+                Builder, reader, guitarist
+              </h3>
+            </DecayCard>
             <HobbiesFolder load={isInView} />
           </motion.div>
         </div>
