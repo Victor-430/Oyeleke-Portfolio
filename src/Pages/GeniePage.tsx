@@ -166,7 +166,7 @@ export default function GeniePage() {
                 Genie
               </h1>
               <p className="mt-3 text-xl font-semibold text-[#E1EE04] sm:text-2xl">
-                Product owner & interface engineer
+                Interface engineer
               </p>
               <p className="mt-5 max-w-md text-pretty text-lg leading-8">
                 A facility maintenance tracker that follows every fault from
@@ -185,15 +185,6 @@ export default function GeniePage() {
                   rel="noopener noreferrer"
                 >
                   Open Genie
-                  <ArrowUpRight aria-hidden="true" className="size-4" />
-                </ActionButton>
-                <ActionButton
-                  variant="light"
-                  href="https://github.com/AMAZEEN12/Genie"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  View repository
                   <ArrowUpRight aria-hidden="true" className="size-4" />
                 </ActionButton>
               </div>

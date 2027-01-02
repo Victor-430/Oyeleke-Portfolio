@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   m,
   useMotionValue,
@@ -9,201 +9,19 @@ import { Link } from "react-router";
 import { ArrowUpRight, Monitor, Smartphone, RotateCw } from "lucide-react";
 import ActionButton from "@/components/ui/action-button";
 import { FlipCard } from "@/components/ui/flip-card";
-import laptopFrame from "@/assets/laptop-front.webp";
-import iphoneFrame from "@/assets/iphone-front.webp";
-import iphoneScreenMask from "@/assets/iphone-screen-mask.png";
-import genieDesktop from "@/assets/genie-desktop.webp";
-import genieMobile from "@/assets/genie-mobile.webp";
-import stockwiseDesktop from "@/assets/stockwise-desktop.webp";
-import stockwiseMobile from "@/assets/stockwise-mobile.webp";
+import { LaptopMockup, PhoneMockup } from "./DeviceMockups";
+import { stockwiseProject, type ShowcaseProject } from "@/data/projects";
 
-export interface ShowcaseProject {
-  id: string;
-  label: string;
-  name: string;
-  description: string;
-  desktopImage: string;
-  desktopAlt: string;
-  mobileImage?: string;
-  mobileAlt?: string;
-  liveUrl: string;
-  caseStudyPath?: string;
-}
-
-const showcaseProjects: ShowcaseProject[] = [
-  {
-    id: "genie",
-    label: "Project spotlight · 01",
-    name: "Genie",
-    description:
-      "Close the loop on every repair. Facility maintenance tracking from reported fault to verified repair, with cost approvals and an immutable audit trail.",
-    desktopImage: genieDesktop,
-    desktopAlt:
-      "Genie desktop homepage with glowing yellow-lime Genie wordmark and Close the loop on every repair headline",
-    mobileImage: genieMobile,
-    mobileAlt: "Genie mobile homepage displayed on an iPhone 15 Pro",
-    liveUrl: "https://genie-sigma-two.vercel.app",
-    caseStudyPath: "/projects/genie",
-  },
-  {
-    id: "stockwise",
-    label: "Project spotlight · 02",
-    name: "Stockwise",
-    description:
-      "Know your stock. Trust your credit. A clear, focused interface for keeping track of inventory and credit.",
-    desktopImage: stockwiseDesktop,
-    desktopAlt:
-      "Stockwise desktop homepage, with bold white lettering and a lime-green naira coin",
-    mobileImage: stockwiseMobile,
-    mobileAlt: "Stockwise mobile homepage displayed on an iPhone 15 Pro",
-    liveUrl: "https://stockwise-smoky.vercel.app/",
-    caseStudyPath: "/projects/stockwise",
-  },
-];
-
-function LaptopMockup({ image, alt }: { image: string; alt: string }) {
-  const host = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0);
-
-  useLayoutEffect(() => {
-    if (!host.current) return;
-    const update = () => setScale((host.current?.clientWidth ?? 0) / 1000);
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(host.current);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div
-      ref={host}
-      className="relative mx-auto w-full"
-      style={{
-        aspectRatio: "3539 / 2650",
-        // Keep the laptop inside short 16:9 laptop viewports as well as tall monitors.
-        maxWidth: "min(100%, 59rem, calc(64svh * 3539 / 2650))",
-      }}
-    >
-      {/* The frame and screen share the PSD's coordinate space, so they resize together. */}
-      <div
-        className="absolute left-0 top-0 origin-top-left"
-        style={{ width: 1000, height: 748.7991, transform: `scale(${scale})` }}
-      >
-        <img
-          src={laptopFrame}
-          alt=""
-          aria-hidden="true"
-          width={1800}
-          height={1348}
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-          className="absolute inset-0 h-full w-full"
-        />
-        <img
-          src={image}
-          alt={alt}
-          width={1366}
-          height={853}
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-          className="absolute left-0 top-0 max-w-none origin-top-left rounded-[22px] bg-[#090a08] object-fill"
-          style={{
-            width: 1366,
-            height: 853,
-            // Perspective mapped from the supplied MacBook mockup.
-            transform:
-              "matrix3d(0.453104212645,-0.031573845605,0,-0.000033815797,-0.016111232722,0.582224262872,0,-0.000006694937,0,0,1,0,323.033544183422,52.864041174779,0,1)",
-          }}
-        />
-      </div>
-    </div>
-  );
-}
-
-function PhoneMockup({ image, alt }: { image: string; alt: string }) {
-  const host = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0);
-
-  useLayoutEffect(() => {
-    const update = () => setScale((host.current?.clientWidth ?? 0) / 871);
-    update();
-    const observer = new ResizeObserver(update);
-    if (host.current) observer.observe(host.current);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div className="flex w-full items-start justify-center py-2">
-      <div
-        ref={host}
-        className="relative shrink-0"
-        style={{
-          aspectRatio: "871 / 2214",
-          // Match the laptop's viewport-height cap so the flipped phone also fits on short screens.
-          width:
-            "max(150px, min(clamp(200px, 27.5vw, 240px), calc(64svh * 871 / 2214)))",
-        }}
-      >
-        {/* Lay out at display size: a full-size 871x2214 layer exceeds the 4096px
-            texture limit of many mobile GPUs at 2x density and gets cut off. */}
-        <img
-          src={iphoneFrame}
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-          className="absolute inset-0 h-full w-full"
-        />
-        {/* The PSD mask preserves the curved screen edge and camera cutout. */}
-        <div
-          className="absolute inset-0"
-          style={{
-            maskImage: `url(${iphoneScreenMask})`,
-            maskMode: "luminance",
-            maskSize: "100% 100%",
-            maskRepeat: "no-repeat",
-          }}
-        >
-          <div
-            className="absolute left-0 top-0 origin-top-left bg-[#090a08]"
-            style={{
-              width: 390,
-              height: 844,
-              // Screen corners mapped from the supplied iPhone mockup.
-              transform: `scale(${scale}) matrix3d(1.933006208649,-0.192394089916,0,0.000045129484,0,2.460697148345,0,0,0,0,1,0,106,114.591750634125,0,1)`,
-            }}
-          >
-            <img
-              src={image}
-              alt={alt}
-              width={780}
-              height={1540}
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-              className="absolute left-0 top-[60px] h-[770px] w-[390px] object-contain"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute bottom-1.5 left-1/2 h-1 w-28 -translate-x-1/2 rounded-full bg-white/70"
-            />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function SpotlightItem({ project }: { project: ShowcaseProject }) {
+export default function ProjectShowcase({
+  project = stockwiseProject,
+}: {
+  project?: ShowcaseProject;
+}) {
   const [flipped, setFlipped] = useState(false);
   const hasMobile = Boolean(project.mobileImage);
   const showingMobile = hasMobile && flipped;
   const reduceMotion = useReducedMotion();
   const angle = useMotionValue(0);
-  const headingId = `showcase-heading-${project.id}`;
 
   // Narrow the card around the phone, only while the phone side is facing.
   const cardWidth = (progress: number) =>
@@ -213,18 +31,18 @@ function SpotlightItem({ project }: { project: ShowcaseProject }) {
   );
 
   return (
-    <article
-      aria-labelledby={headingId}
+    <section
+      aria-labelledby="showcase-heading"
       className="border-t border-slate-100 px-5 py-20 sm:px-8 sm:py-28"
     >
       <div className="mx-auto max-w-6xl">
         <div className="mb-10 flex flex-col gap-6 sm:mb-16 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-xl">
             <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-teal-800">
-              {project.label}
+              Project spotlight
             </p>
             <h2
-              id={headingId}
+              id="showcase-heading"
               className="text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl"
             >
               {project.name}
@@ -300,9 +118,7 @@ function SpotlightItem({ project }: { project: ShowcaseProject }) {
                 ) : (
                   <Monitor aria-hidden="true" className="size-4" />
                 )}
-                {showingMobile
-                  ? "Mobile preview · Swipe or tap"
-                  : "Desktop preview · Swipe or tap"}
+                {showingMobile ? "Mobile preview" : "Desktop preview"}
               </span>
               {hasMobile && (
                 <ActionButton
@@ -318,20 +134,6 @@ function SpotlightItem({ project }: { project: ShowcaseProject }) {
           </m.div>
         </div>
       </div>
-    </article>
-  );
-}
-
-export default function ProjectShowcase({
-  projects = showcaseProjects,
-}: {
-  projects?: ShowcaseProject[];
-}) {
-  return (
-    <section id="projects" aria-label="Featured projects">
-      {projects.map((project) => (
-        <SpotlightItem key={project.id} project={project} />
-      ))}
     </section>
   );
 }

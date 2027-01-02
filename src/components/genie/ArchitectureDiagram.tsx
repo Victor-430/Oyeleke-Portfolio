@@ -116,7 +116,7 @@ export default function ArchitectureDiagram() {
   return (
     <>
       <svg
-        viewBox="0 0 720 384"
+        viewBox="0 0 780 384"
         role="img"
         aria-label={description}
         className="hidden h-auto w-full sm:block"
@@ -127,7 +127,7 @@ export default function ArchitectureDiagram() {
         <rect
           x={12}
           y={12}
-          width={388}
+          width={376}
           height={360}
           rx={12}
           fill="none"
@@ -145,32 +145,32 @@ export default function ArchitectureDiagram() {
         </text>
 
         <Node
-          x={28}
+          x={26}
           y={58}
-          w={160}
+          w={152}
           h={56}
           title="Fault & queues"
           detail="Report · My jobs"
         />
         <Node
-          x={28}
+          x={26}
           y={130}
-          w={160}
+          w={152}
           h={56}
           title="Approvals"
           detail="Estimates · Overrides"
         />
         <Node
-          x={28}
+          x={26}
           y={202}
-          w={160}
+          w={152}
           h={56}
           title="Receipts"
           detail="Upload · Reimburse"
         />
 
         <Node
-          x={224}
+          x={214}
           y={114}
           w={160}
           h={88}
@@ -179,7 +179,7 @@ export default function ArchitectureDiagram() {
           primary
         />
         <Node
-          x={224}
+          x={214}
           y={284}
           w={160}
           h={62}
@@ -189,34 +189,34 @@ export default function ArchitectureDiagram() {
 
         {/* Connections inside browser */}
         <Arrow
-          from={[188, 86]}
-          to={[224, 140]}
+          from={[178, 86]}
+          to={[214, 140]}
           marker="genie-arrow-desktop"
         />
         <Arrow
-          from={[188, 158]}
-          to={[224, 158]}
+          from={[178, 158]}
+          to={[214, 158]}
           marker="genie-arrow-desktop"
         />
         <Arrow
-          from={[188, 230]}
-          to={[224, 176]}
+          from={[178, 230]}
+          to={[214, 176]}
           marker="genie-arrow-desktop"
         />
         <Arrow
-          from={[304, 202]}
-          to={[304, 284]}
+          from={[294, 202]}
+          to={[294, 284]}
           marker="genie-arrow-desktop"
           label="Bearer token"
-          labelAt={[312, 246]}
+          labelAt={[302, 246]}
           labelAnchor="start"
         />
 
-        {/* Server boundary */}
+        {/* Server boundary — wide gap between browser (388) and server (532) for labels */}
         <rect
-          x={468}
+          x={532}
           y={12}
-          width={240}
+          width={236}
           height={360}
           rx={12}
           fill="none"
@@ -224,7 +224,7 @@ export default function ArchitectureDiagram() {
           strokeDasharray="4 4"
         />
         <text
-          x={484}
+          x={548}
           y={36}
           fontSize={11}
           className="font-mono"
@@ -234,44 +234,44 @@ export default function ArchitectureDiagram() {
         </text>
 
         <Node
-          x={488}
+          x={552}
           y={114}
-          w={200}
+          w={196}
           h={88}
           title="Spring Boot 4 API"
           detail="Java 25 · Plain SQL · RBAC"
           primary
         />
         <Node
-          x={488}
+          x={552}
           y={246}
-          w={200}
+          w={196}
           h={52}
           title="Neon PostgreSQL"
           detail="CHECK guards · Audit log"
         />
         <Node
-          x={488}
+          x={552}
           y={312}
-          w={200}
+          w={196}
           h={48}
           title="Private Cloudinary"
           detail="Re-encoded receipt files"
         />
 
-        {/* Browser <-> Server */}
+        {/* Browser <-> Server (178px clear span between x=374 and x=552) */}
         <Arrow
-          from={[384, 158]}
-          to={[488, 158]}
+          from={[374, 158]}
+          to={[552, 158]}
           marker="genie-arrow-desktop"
           label="JSON · Problem+JSON"
-          labelAt={[436, 145]}
+          labelAt={[463, 144]}
         />
         <text
-          x={436}
+          x={463}
           y={178}
           textAnchor="middle"
-          fontSize={10}
+          fontSize={10.5}
           className="font-mono"
           fill="#E1EE04"
         >
@@ -280,31 +280,20 @@ export default function ArchitectureDiagram() {
 
         {/* Server <-> Data stores */}
         <Arrow
-          from={[588, 202]}
-          to={[588, 246]}
+          from={[650, 202]}
+          to={[650, 246]}
           marker="genie-arrow-desktop"
           label="Flyway + SQL"
-          labelAt={[596, 228]}
+          labelAt={[658, 228]}
           labelAnchor="start"
         />
+        {/* Route Cloudinary connector cleanly along the right inner margin */}
+        <line x1={748} y1={174} x2={758} y2={174} stroke="#8c8c8a" />
+        <line x1={758} y1={174} x2={758} y2={336} stroke="#8c8c8a" />
         <line
-          x1={488}
-          y1={186}
-          x2={474}
-          y2={186}
-          stroke="#8c8c8a"
-        />
-        <line
-          x1={474}
-          y1={186}
-          x2={474}
-          y2={336}
-          stroke="#8c8c8a"
-        />
-        <line
-          x1={474}
+          x1={758}
           y1={336}
-          x2={488}
+          x2={748}
           y2={336}
           stroke="#8c8c8a"
           markerEnd="url(#genie-arrow-desktop)"
