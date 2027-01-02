@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
 import AgentRelay from "@/components/ui/AgentRelay";
-import { cn } from "@/lib/utils";
 
 const steps = [
   {
@@ -82,6 +81,11 @@ const Workflow = () => {
   const isInView = useInView(ref, { once: true, margin: "-100px" });
   const reduceMotion = useReducedMotion();
   const [active, setActive] = useState(steps[0].id);
+  const activeIndex = Math.max(
+    0,
+    steps.findIndex((step) => step.id === active),
+  );
+  const activeStep = steps[activeIndex];
   const reveal = {
     initial: reduceMotion ? false : { opacity: 0, y: 40 },
     animate: isInView || reduceMotion ? { opacity: 1, y: 0 } : undefined,
@@ -120,40 +124,36 @@ const Workflow = () => {
             showTasks={false}
           />
 
-          {/* Every step shares one grid cell, so the height never jumps between them. */}
           <div
             aria-live="polite"
-            className="grid rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
+            className="rounded-2xl border border-slate-200 bg-white px-6 pb-5 pt-6 sm:px-8 sm:pb-6 sm:pt-7"
           >
-            {steps.map((step, index) => (
-              <div
-                key={step.id}
-                className={cn(
-                  "transition-opacity duration-300 [grid-area:1/1]",
-                  step.id === active ? "opacity-100" : "invisible opacity-0",
-                )}
-              >
-                <p className="text-sm font-semibold text-teal-800">
-                  Step {index + 1} of {steps.length}
-                </p>
-                <h3 className="mt-2 text-balance text-2xl font-bold text-slate-900">
-                  {step.title}
-                </h3>
-                <ul className="mt-5 space-y-3">
-                  {step.points.map((point) => (
-                    <li
-                      key={point}
-                      className="flex gap-3 leading-relaxed text-slate-600"
-                    >
-                      <span aria-hidden="true" className="text-teal-800">
-                        •
-                      </span>
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            <motion.div
+              key={activeStep.id}
+              initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+            >
+              <p className="text-sm font-semibold text-teal-800">
+                Step {activeIndex + 1} of {steps.length}
+              </p>
+              <h3 className="mt-2 text-balance text-2xl font-bold text-slate-900">
+                {activeStep.title}
+              </h3>
+              <ul className="mt-4 space-y-2.5">
+                {activeStep.points.map((point) => (
+                  <li
+                    key={point}
+                    className="flex gap-3 leading-relaxed text-slate-600"
+                  >
+                    <span aria-hidden="true" className="text-teal-800">
+                      •
+                    </span>
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
           </div>
         </motion.div>
       </div>
