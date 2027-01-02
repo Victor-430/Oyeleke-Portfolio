@@ -63,6 +63,7 @@
   border: var(--border-width, 3px) solid var(--border-color, currentColor);
   border-radius: 3px;
   filter: drop-shadow(0 0 4px var(--glow-color, transparent));
+  will-change: transform;
 }
 
 .top-left {

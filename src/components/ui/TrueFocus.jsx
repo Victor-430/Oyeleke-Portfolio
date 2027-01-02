@@ -1,11 +1,10 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { m, useReducedMotion } from 'motion/react';
+import { useReducedMotion } from 'motion/react';
 import './TrueFocus.css';
 
 const CORNERS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
-const SMOOTH_EASE = [0.65, 0, 0.35, 1];
 const SMOOTH_CSS = 'cubic-bezier(0.65, 0, 0.35, 1)';
 const SPRING_CSS = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
 
@@ -30,18 +29,17 @@ const TrueFocus = ({
   frameGap = 10,
   unfocusedOpacity = 1
 }) => {
-  const words = sentence.split(separator).filter(word => word.trim() !== '');
+  const words = sentence.split(separator).filter(Boolean);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [focusRect, setFocusRect] = useState(null);
   const containerRef = useRef(null);
   const wordRefs = useRef([]);
   const reduceMotion = useReducedMotion();
-  const duration = reduceMotion ? 0 : animationDuration;
-  const activeIndex = words.length ? currentIndex % words.length : -1;
-  const spring = easing === 'spring' && !reduceMotion;
-  const transition = spring
-    ? { type: 'spring', visualDuration: duration, bounce: 0.38 }
-    : { duration, ease: SMOOTH_EASE };
+
+  const activeIndex = words.length ? currentIndex % words.length : 0;
+  const spring = easing === 'spring';
+  const duration = Math.max(0.05, animationDuration);
+  const frameEase = spring ? SPRING_CSS : SMOOTH_CSS;
 
   useEffect(() => {
     if (manualMode || reduceMotion || words.length < 2) return;
@@ -129,15 +127,20 @@ const TrueFocus = ({
     '--border-width': `${borderWidth}px`
   };
 
+  const shapeTransition = `transform ${duration}s ${frameEase}, width ${duration}s ${frameEase}, height ${duration}s ${frameEase}`;
+
   return (
     <span className="focus-container" ref={containerRef} style={frameStyle}>
       {focusStyle === 'highlight' && shapes && (
-        <m.span
+        <span
           className="focus-highlight"
           aria-hidden="true"
-          initial={{ ...shapes.highlight, opacity: 0 }}
-          animate={{ ...shapes.highlight, opacity: 1 }}
-          transition={transition}
+          style={{
+            width: shapes.highlight.width,
+            height: shapes.highlight.height,
+            transform: `translate3d(${shapes.highlight.x}px, ${shapes.highlight.y}px, 0)`,
+            transition: shapeTransition
+          }}
         />
       )}
 
@@ -154,7 +157,7 @@ const TrueFocus = ({
               filter: `blur(${isActive ? 0 : blurAmount}px)`,
               opacity: isActive ? 1 : unfocusedOpacity,
               transform: focusScale !== 1 ? `scale(${isActive ? focusScale : 1})` : undefined,
-              transition: `filter ${duration}s ease, opacity ${duration}s ease, transform ${duration}s ${spring ? SPRING_CSS : SMOOTH_CSS}`
+              transition: `filter ${duration}s ease, opacity ${duration}s ease, transform ${duration}s ${frameEase}`
             }}
             onMouseEnter={() => {
               if (manualMode) setCurrentIndex(index);
@@ -168,30 +171,37 @@ const TrueFocus = ({
       {shapes && corners && focusStyle !== 'highlight' && (
         <span className="focus-frame" aria-hidden="true">
           {focusStyle === 'box' && (
-            <m.span
+            <span
               className="focus-box"
-              initial={{ ...shapes.box, opacity: 0 }}
-              animate={{ ...shapes.box, opacity: 1 }}
-              transition={transition}
+              style={{
+                width: shapes.box.width,
+                height: shapes.box.height,
+                transform: `translate3d(${shapes.box.x}px, ${shapes.box.y}px, 0)`,
+                transition: shapeTransition
+              }}
             />
           )}
           {focusStyle === 'underline' && (
-            <m.span
+            <span
               className="focus-underline"
-              initial={{ ...shapes.underline, opacity: 0 }}
-              animate={{ ...shapes.underline, opacity: 1 }}
-              transition={transition}
+              style={{
+                width: shapes.underline.width,
+                height: shapes.underline.height,
+                transform: `translate3d(${shapes.underline.x}px, ${shapes.underline.y}px, 0)`,
+                transition: shapeTransition
+              }}
             />
           )}
           {focusStyle !== 'box' &&
             focusStyle !== 'underline' &&
             CORNERS.map(corner => (
-              <m.span
+              <span
                 key={corner}
                 className={`corner ${corner}`}
-                initial={{ ...corners[corner], opacity: 0 }}
-                animate={{ ...corners[corner], opacity: 1 }}
-                transition={transition}
+                style={{
+                  transform: `translate3d(${corners[corner].x}px, ${corners[corner].y}px, 0)`,
+                  transition: `transform ${duration}s ${frameEase}`
+                }}
               />
             ))}
         </span>

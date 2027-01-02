@@ -21,6 +21,8 @@ export interface LanyardProps {
   breeze?: number;
   interactive?: boolean;
   intro?: boolean;
+  /** Start the 3D card facing the back side (e.g. when handed off from a flipped placeholder). */
+  initialFlipped?: boolean;
   /** Fires once the card texture is painted and the first WebGL frame has rendered. */
   onReady?: () => void;
   className?: string;

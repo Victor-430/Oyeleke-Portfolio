@@ -1,0 +1,50 @@
+.css-badge__rig {
+  transform-origin: top center;
+}
+
+.css-badge__rig--sway {
+  animation: css-badge-sway 5.2s ease-in-out infinite;
+}
+
+.css-badge__card {
+  perspective: 1000px;
+}
+
+.css-badge__rotor {
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.css-badge__rotor[data-flipped] {
+  transform: rotateY(180deg);
+}
+
+.css-badge__face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.css-badge__face--back {
+  transform: rotateY(180deg);
+}
+
+@keyframes css-badge-sway {
+  0%,
+  100% {
+    transform: rotate(-1.8deg);
+  }
+  50% {
+    transform: rotate(1.8deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .css-badge__rig--sway {
+    animation: none;
+  }
+
+  .css-badge__rotor {
+    transition-duration: 0.2s;
+  }
+}

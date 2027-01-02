@@ -568,7 +568,7 @@ const solvePin = (body, grab, target) => {
   pushBody(body, r, normal.multiplyScalar(lambda));
 };
 
-const placeHanging = (sim, layout, intro) => {
+const placeHanging = (sim, layout, intro, flipped = false) => {
   const { nodes, previous, velocities, body, anchor } = sim;
   nodes[0].copy(anchor);
   for (let i = 1; i <= JOINTS; i++) {
@@ -578,6 +578,7 @@ const placeHanging = (sim, layout, intro) => {
   }
   body.quaternion.identity();
   if (intro) body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);
+  else if (flipped) body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
   body.hang.set(0, layout.hangY, 0);
   const offset = scratch.a.copy(body.hang).applyQuaternion(body.quaternion);
   body.position.copy(nodes[JOINTS]).sub(offset);
@@ -590,9 +591,10 @@ const placeHanging = (sim, layout, intro) => {
     velocities[i].set(0, 0, 0);
   }
   sim.lengths.fill(sim.rest);
-  sim.turn = 0;
-  sim.twist = 0;
-  sim.twistRaw = 0;
+  const startTurn = flipped && !intro ? Math.PI : 0;
+  sim.turn = startTurn;
+  sim.twist = startTurn;
+  sim.twistRaw = startTurn;
   sim.calm = 0;
 };
 
@@ -722,6 +724,7 @@ const Lanyard = ({
   breeze = 0.5,
   interactive = true,
   intro = true,
+  initialFlipped = false,
   onReady,
   className = '',
   style
@@ -752,7 +755,8 @@ const Lanyard = ({
     elasticity,
     breeze,
     interactive,
-    intro
+    intro,
+    initialFlipped
   };
 
   useEffect(() => {
@@ -787,16 +791,23 @@ const Lanyard = ({
     if (stage) canvas.classList.add('lanyard-canvas--stage');
     surface.appendChild(canvas);
 
+    const needsPhysical = settingsRef.current.finish !== 'matte';
+    const needsFoil = settingsRef.current.finish === 'holographic';
     const anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     const scene = new THREE.Scene();
-    const environment = buildEnvironment(renderer);
-    scene.environment = environment.texture;
+    // Skip synchronous PMREM cubemap generation for matte finishes; direct + hemisphere lighting
+    // keeps the silver clip bright without stalling the main thread during mount.
+    const environment = needsPhysical ? buildEnvironment(renderer) : null;
+    if (environment) scene.environment = environment.texture;
     const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
+    const keyLight = new THREE.DirectionalLight(0xffffff, needsPhysical ? 1.6 : 1.75);
     keyLight.position.set(-2.5, 4, 6);
-    const fillLight = new THREE.DirectionalLight(0xffffff, 0.35);
+    const fillLight = new THREE.DirectionalLight(0xffffff, needsPhysical ? 0.35 : 0.75);
     fillLight.position.set(3, -1, 4);
     scene.add(keyLight, fillLight);
+    if (!needsPhysical) {
+      scene.add(new THREE.HemisphereLight(0xf8fafc, 0x94a3b8, 0.95));
+    }
 
     const imageCache = new Map();
     const images = { front: null, back: null, strap: null };
@@ -828,8 +839,6 @@ const Lanyard = ({
     };
 
     // Only compile the heavy physical + Voronoi foil shaders when the finish actually needs them.
-    const needsPhysical = settingsRef.current.finish !== 'matte';
-    const needsFoil = settingsRef.current.finish === 'holographic';
     const CardMaterial = needsPhysical ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
     const frontMaterial = new CardMaterial({
       map: frontTexture,
@@ -846,7 +855,7 @@ const Lanyard = ({
       backMaterial.onBeforeCompile = injectFoil;
     }
     const edgeMaterial = needsPhysical ? new THREE.MeshPhysicalMaterial() : new THREE.MeshStandardMaterial();
-    const metalMaterial = new THREE.MeshStandardMaterial({ metalness: 1 });
+    const metalMaterial = new THREE.MeshStandardMaterial({ metalness: needsPhysical ? 1 : 0.35 });
     const bandMaterial = needsPhysical
       ? new THREE.MeshPhysicalMaterial({
           map: strapTexture,
@@ -915,13 +924,21 @@ const Lanyard = ({
       if (ready || preparing || !imagesReady || !alive) return;
       preparing = true;
       const s = settingsRef.current;
-      placeHanging(sim, layout, s.intro && !reducedMotion);
+      placeHanging(sim, layout, s.intro && !reducedMotion, Boolean(s.initialFlipped));
       placed = true;
       cardGroup.position.copy(sim.body.position);
       cardGroup.quaternion.copy(sim.body.quaternion);
       updateBand();
       const finish = () => {
         if (!alive) return;
+        // Re-sync in case the user flipped the static badge while shaders were compiling.
+        const latestFlipped = Boolean(settingsRef.current.initialFlipped);
+        if (!s.intro && latestFlipped !== Boolean(s.initialFlipped)) {
+          placeHanging(sim, layout, false, latestFlipped);
+          cardGroup.position.copy(sim.body.position);
+          cardGroup.quaternion.copy(sim.body.quaternion);
+          updateBand();
+        }
         ready = true;
         preparing = false;
         render();
@@ -1377,7 +1394,7 @@ const Lanyard = ({
       [bodyMesh, frontMesh, backMesh, ring, clampMesh, eyelet, band].forEach(mesh => mesh.geometry?.dispose());
       [frontMaterial, backMaterial, edgeMaterial, metalMaterial, bandMaterial].forEach(material => material.dispose());
       [frontTexture, backTexture, strapTexture, grain, weave].forEach(texture => texture.dispose());
-      environment.dispose();
+      environment?.dispose();
       renderer.dispose();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
