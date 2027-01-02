@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { SonarGrid } from "@/components/ui/sonar-grid";
+import Cubes from "@/components/ui/Cubes";
 import Hero from "../components/Hero";
 import ProjectShowcase from "../components/ProjectShowcase";
 import TechStack from "../components/TechStack";
@@ -10,16 +10,23 @@ import Footer from "../components/Footer";
 
 const HomePage = () => {
   return (
-    <SonarGrid
-      fixedBackground
-      interactionSelector="#hero"
-      pingEvery={0}
-      seedPing={false}
-      color="#1B4242"
-      baseOpacity={0.1}
-      amplitude={1.5}
-      className="min-h-screen bg-white text-slate-900"
-    >
+    <div className="relative isolate min-h-screen bg-white text-slate-900">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10"
+      >
+        <Cubes
+          cover
+          gridSize={10}
+          faceColor="#ffffff"
+          edgeColor="#c7d6d6"
+          rippleColor="#0f766e"
+          shading={0.75}
+          maxAngle={45}
+          radius={3}
+          dpr={1.5}
+        />
+      </div>
       <Suspense
         fallback={
           <div className="flex min-h-screen items-center justify-center bg-white text-slate-900">
@@ -35,7 +42,7 @@ const HomePage = () => {
         <About />
         <Footer />
       </Suspense>
-    </SonarGrid>
+    </div>
   );
 };
 
