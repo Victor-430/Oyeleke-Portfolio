@@ -1,128 +1,172 @@
-import { motion } from "framer-motion";
-import { useInView } from "framer-motion";
-import { useRef } from "react";
-import { ExternalLink } from "lucide-react";
-import { useOptimole } from "../utils/useOptimole";
-import OptimoleImage from "./OptimoleImage";
+import { useRef, useState } from "react";
+import { m, useInView, useReducedMotion } from "motion/react";
+import { Link } from "react-router";
+import { ArrowUpRight, Monitor, RotateCw, Smartphone } from "lucide-react";
+import ActionButton from "@/components/ui/action-button";
+import { FlipCard } from "@/components/ui/flip-card";
+import { LaptopMockup, PhoneMockup } from "./DeviceMockups";
+import {
+  genieProject,
+  stockwiseProject,
+  type ShowcaseProject,
+} from "@/data/projects";
+
+const featuredProjects: ShowcaseProject[] = [genieProject, stockwiseProject];
+
+function ProjectCard({
+  project,
+  index,
+  isInView,
+  reduceMotion,
+}: {
+  project: ShowcaseProject;
+  index: number;
+  isInView: boolean;
+  reduceMotion: boolean | null;
+}) {
+  const [flipped, setFlipped] = useState(false);
+  const hasMobile = Boolean(project.mobileImage);
+  const showingMobile = hasMobile && flipped;
+
+  return (
+    <m.article
+      initial={reduceMotion ? false : { opacity: 0, y: 40 }}
+      animate={
+        isInView || reduceMotion
+          ? { opacity: 1, y: 0 }
+          : { opacity: 0, y: 40 }
+      }
+      transition={{ duration: 0.6, delay: index * 0.15 }}
+      className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 sm:rounded-[2rem] sm:p-8"
+    >
+      <div>
+        <div className="rounded-xl bg-slate-50/70 px-1.5 pb-4 pt-5 sm:px-4">
+          <FlipCard
+            tiltMax={3}
+            flipped={showingMobile}
+            onFlipChange={setFlipped}
+            ariaLabel={`Swipe or tap to flip ${project.name} preview between laptop and phone`}
+            front={
+              <LaptopMockup
+                image={project.desktopImage}
+                alt={project.desktopAlt}
+                compact
+              />
+            }
+            back={
+              project.mobileImage ? (
+                <PhoneMockup
+                  image={project.mobileImage}
+                  alt={project.mobileAlt ?? `${project.name} mobile preview`}
+                  compact
+                />
+              ) : undefined
+            }
+          />
+          <div className="mt-4 flex flex-nowrap items-center justify-center gap-2 text-[11px] font-medium text-slate-500 sm:gap-x-4 sm:text-xs sm:tracking-wide">
+            <span
+              aria-live="polite"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap"
+            >
+              {showingMobile ? (
+                <Smartphone aria-hidden="true" className="size-3.5 shrink-0" />
+              ) : (
+                <Monitor aria-hidden="true" className="size-3.5 shrink-0" />
+              )}
+              {showingMobile
+                ? "Mobile · Swipe or tap"
+                : "Desktop · Swipe or tap"}
+            </span>
+            {hasMobile && (
+              <ActionButton
+                variant="light"
+                size="sm"
+                onClick={() => setFlipped(!showingMobile)}
+                className="min-h-10 shrink-0 !px-3 !py-2 !text-xs sm:min-h-12 sm:!px-5 sm:!py-2.5 sm:!text-sm"
+              >
+                <RotateCw aria-hidden="true" className="size-3.5" />
+                {showingMobile ? "Show laptop" : "Show phone"}
+              </ActionButton>
+            )}
+          </div>
+        </div>
+
+        <h3 className="mt-6 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
+          {project.name}
+        </h3>
+        <p className="mt-3 text-base leading-7 text-slate-600">
+          {project.description}
+        </p>
+      </div>
+
+      <div className="mt-7 flex flex-nowrap items-center gap-4 border-t border-slate-100 pt-5 sm:gap-x-6">
+        {project.caseStudyPath && (
+          <Link
+            to={project.caseStudyPath}
+            className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md text-sm font-semibold text-teal-800 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
+          >
+            See how it's built
+          </Link>
+        )}
+        <ActionButton
+          variant="light"
+          size="sm"
+          href={project.liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="min-h-10 shrink-0 !px-3.5 !py-2 !text-xs sm:min-h-12 sm:!px-5 sm:!py-2.5 sm:!text-sm"
+        >
+          Visit project
+          <ArrowUpRight aria-hidden="true" className="size-4" />
+        </ActionButton>
+      </div>
+    </m.article>
+  );
+}
 
 const Projects = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
-
-  useOptimole({
-    apiKey: import.meta.env.REACT_APP_OPTIMOLE_KEY || "",
-
-    quality: "85",
-  });
-
-  const projects = [
-    {
-      img: "https://mlskg9hbc4ct.i.optimole.com/w:auto/h:auto/q:auto/id:35143f525187a7b74ce0c712cf5808b0/directUpload/Screenshot_2-7-2025_41828_hospital-management-app-web.vercel.app_.jpeg",
-      title: "Hospital Management",
-      description: "An healthcare management system with role-based access",
-      TechStack:
-        "Next.js, Typescript, Tailwind CSS, Framer motion, MongoDB, Express.js",
-
-      gradient: "from-[#1B4242] to-[#5C8374]",
-      liveUrl: "https://hospital-management-app-web.vercel.app/",
-    },
-    {
-      img: "https://mlskg9hbc4ct.i.optimole.com/w:auto/h:auto/q:auto/id:e79257432520a37921039e5967747857/directUpload/Screenshot_2-7-2025_43210_shopify-kappa-blue.vercel.app_.jpeg",
-      title: "Shopify Store",
-      description:
-        "E-commerce platform with modern design, user authentication, cart management, checkout process",
-      TechStack: "React, Tailwind CSS, Firebase",
-
-      gradient: "from-[#1B4242] to-[#5C8374]",
-      liveUrl: "https://shopify-kappa-blue.vercel.app/",
-    },
-    {
-      img: "https://mlskg9hbc4ct.i.optimole.com/w:auto/h:auto/q:auto/id:b163a2eadc364fb4cf8c3a827c5a2232/directUpload/IP-adress-tracker.jpg",
-      title: "IP Locator",
-      description: "Real-time IP address tracking and geolocation service",
-      TechStack: "React, Tailwind CSS, Typescript",
-
-      gradient: "from-[#1B4242] to-[#5C8374]",
-      liveUrl: "https://ip-tracker-location.vercel.app/",
-    },
-    {
-      img: "https://mlskg9hbc4ct.i.optimole.com/w:auto/h:auto/q:auto/id:c7543526b6ac3c1798c530e5cb4f0425/directUpload/Screenshot_2-7-2025_43028_easy-bank-rouge.vercel.app_.jpeg",
-      title: "Easy Bank",
-      description:
-        "A website show casing the product and services of a Fintech bank",
-      TechStack: "React, Tailwind CSS, Typescript",
-
-      gradient: "from-[#1B4242] to-[#5C8374]",
-      liveUrl: "https://easy-bank-rouge.vercel.app/",
-    },
-  ];
+  const reduceMotion = useReducedMotion();
 
   return (
-    <section ref={ref} className="bg-[#1B4242] px-6 py-20">
-      <div className="container mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
+    <section
+      id="projects"
+      aria-labelledby="projects-heading"
+      ref={ref}
+      className="border-t border-slate-100 bg-transparent px-4 py-24 sm:px-6 sm:py-32"
+    >
+      <div className="mx-auto max-w-6xl">
+        <m.div
+          initial={reduceMotion ? false : { opacity: 0, y: 40 }}
+          animate={
+            isInView || reduceMotion
+              ? { opacity: 1, y: 0 }
+              : { opacity: 0, y: 40 }
+          }
           transition={{ duration: 0.8 }}
-          className="mb-16 text-center"
+          className="mb-14 text-center"
         >
-          <h2 className="mb-6 bg-gradient-to-r from-[#5C8374] to-[#9EC8B9] bg-clip-text text-4xl font-bold text-transparent md:text-5xl">
+          <h2
+            id="projects-heading"
+            className="mb-4 text-4xl font-bold text-slate-950 md:text-5xl"
+          >
             Projects
           </h2>
-          <p className="mx-auto max-w-2xl text-lg text-gray-300">
+          <p className="mx-auto max-w-2xl text-lg text-slate-600">
             A showcase of my recent work and contributions
           </p>
-        </motion.div>
+        </m.div>
 
         <div className="grid gap-8 lg:grid-cols-2">
-          {projects.map((project, index) => (
-            <motion.div
-              key={project.title}
-              initial={{ opacity: 0, y: 50 }}
-              animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
-              transition={{ duration: 0.6, delay: index * 0.2 }}
-              whileHover={{ y: -10, scale: 1.02 }}
-              className="group relative cursor-pointer overflow-hidden rounded-2xl bg-[#092635] p-8"
-            >
-              {/* Gradient Background */}
-              <div
-                className={`absolute inset-0 bg-gradient-to-r ${project.gradient} opacity-0 transition-opacity duration-300 group-hover:opacity-10`}
-              />
-
-              {/* Content */}
-              <div className="relative z-10">
-                {project.img && (
-                  <OptimoleImage
-                    src={project.img}
-                    width={800}
-                    height={600}
-                    alt={project.title}
-                    className="bg-gray-300"
-                  />
-                )}
-                <h3 className="my-4 text-2xl font-bold text-white">
-                  {project.title}
-                </h3>
-                <p className="mb-6 leading-relaxed text-gray-300">
-                  {project.description}
-                </p>
-                <div className="mb-6 text-lg md:text-xl">
-                  {project.TechStack}
-                </div>
-                {/* Live Project Button */}
-                <motion.a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className={`inline-flex items-center space-x-2 bg-gradient-to-r ${project.gradient} rounded-lg px-6 py-3 font-medium text-white transition-all duration-300 hover:shadow-lg`}
-                >
-                  <ExternalLink size={18} />
-                  <span>View Live</span>
-                </motion.a>
-              </div>
-            </motion.div>
+          {featuredProjects.map((project, index) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              index={index}
+              isInView={isInView}
+              reduceMotion={reduceMotion}
+            />
           ))}
         </div>
       </div>
