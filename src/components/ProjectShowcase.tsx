@@ -32,6 +32,7 @@ export default function ProjectShowcase({
 
   return (
     <section
+      id="spotlight"
       aria-labelledby="showcase-heading"
       className="border-t border-slate-100 px-5 py-20 sm:px-8 sm:py-28"
     >

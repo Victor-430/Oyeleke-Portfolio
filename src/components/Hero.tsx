@@ -1,7 +1,9 @@
+import type { MouseEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import { m, useReducedMotion } from "motion/react";
 import ActionButton from "@/components/ui/action-button";
 import TrueFocus from "@/components/ui/TrueFocus";
+import { smoothScrollToId } from "@/lib/smoothScroll";
 import IdBadge from "./IdBadge";
 
 const Hero = () => {
@@ -48,6 +50,15 @@ const Hero = () => {
             <ActionButton
               variant="light"
               href="#projects"
+              onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+                if (
+                  smoothScrollToId("projects", {
+                    reducedMotion: Boolean(reduceMotion),
+                  })
+                ) {
+                  event.preventDefault();
+                }
+              }}
               className="w-full sm:w-auto"
             >
               View my work

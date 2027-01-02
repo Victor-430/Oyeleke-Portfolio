@@ -67,7 +67,7 @@ const Footer = () => {
 
   return (
     <>
-      <div className="overflow-hidden pt-4">
+      <div id="contact" className="overflow-hidden pt-4">
         <m.footer
           initial={reduceMotion ? false : { opacity: 0, y: 44 }}
           whileInView={{ opacity: 1, y: 0 }}

@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import Cubes from "@/components/ui/Cubes";
+import GlassNav from "../components/GlassNav";
 import Hero from "../components/Hero";
 
 // Below-the-fold sections load as separate chunks so Hero parses and paints faster.
@@ -30,6 +31,7 @@ const HomePage = () => {
         />
       </div>
       <Hero />
+      <GlassNav />
       <Suspense fallback={null}>
         <ProjectShowcase />
         <Projects />
