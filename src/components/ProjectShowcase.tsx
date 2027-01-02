@@ -10,12 +10,16 @@ import { ArrowUpRight, Monitor, Smartphone, RotateCw } from "lucide-react";
 import ActionButton from "@/components/ui/action-button";
 import { FlipCard } from "@/components/ui/flip-card";
 import laptopFrame from "@/assets/laptop-front.webp";
-import stockwiseDesktop from "@/assets/stockwise-desktop.webp";
 import iphoneFrame from "@/assets/iphone-front.webp";
 import iphoneScreenMask from "@/assets/iphone-screen-mask.png";
+import genieDesktop from "@/assets/genie-desktop.webp";
+import genieMobile from "@/assets/genie-mobile.webp";
+import stockwiseDesktop from "@/assets/stockwise-desktop.webp";
 import stockwiseMobile from "@/assets/stockwise-mobile.webp";
 
-interface ShowcaseProject {
+export interface ShowcaseProject {
+  id: string;
+  label: string;
   name: string;
   description: string;
   desktopImage: string;
@@ -26,18 +30,36 @@ interface ShowcaseProject {
   caseStudyPath?: string;
 }
 
-const stockwise: ShowcaseProject = {
-  name: "Stockwise",
-  description:
-    "Know your stock. Trust your credit. A clear, focused interface for keeping track of inventory and credit.",
-  desktopImage: stockwiseDesktop,
-  desktopAlt:
-    "Stockwise desktop homepage, with bold white lettering and a lime-green naira coin",
-  mobileImage: stockwiseMobile,
-  mobileAlt: "Stockwise mobile homepage displayed on an iPhone 15 Pro",
-  liveUrl: "https://stockwise-smoky.vercel.app/",
-  caseStudyPath: "/projects/stockwise",
-};
+const showcaseProjects: ShowcaseProject[] = [
+  {
+    id: "genie",
+    label: "Project spotlight · 01",
+    name: "Genie",
+    description:
+      "Close the loop on every repair. Facility maintenance tracking from reported fault to verified repair, with cost approvals and an immutable audit trail.",
+    desktopImage: genieDesktop,
+    desktopAlt:
+      "Genie desktop homepage with glowing yellow-lime Genie wordmark and Close the loop on every repair headline",
+    mobileImage: genieMobile,
+    mobileAlt: "Genie mobile homepage displayed on an iPhone 15 Pro",
+    liveUrl: "https://genie-sigma-two.vercel.app",
+    caseStudyPath: "/projects/genie",
+  },
+  {
+    id: "stockwise",
+    label: "Project spotlight · 02",
+    name: "Stockwise",
+    description:
+      "Know your stock. Trust your credit. A clear, focused interface for keeping track of inventory and credit.",
+    desktopImage: stockwiseDesktop,
+    desktopAlt:
+      "Stockwise desktop homepage, with bold white lettering and a lime-green naira coin",
+    mobileImage: stockwiseMobile,
+    mobileAlt: "Stockwise mobile homepage displayed on an iPhone 15 Pro",
+    liveUrl: "https://stockwise-smoky.vercel.app/",
+    caseStudyPath: "/projects/stockwise",
+  },
+];
 
 function LaptopMockup({ image, alt }: { image: string; alt: string }) {
   const host = useRef<HTMLDivElement>(null);
@@ -175,35 +197,34 @@ function PhoneMockup({ image, alt }: { image: string; alt: string }) {
   );
 }
 
-export default function ProjectShowcase({
-  project = stockwise,
-}: {
-  project?: ShowcaseProject;
-}) {
+function SpotlightItem({ project }: { project: ShowcaseProject }) {
   const [flipped, setFlipped] = useState(false);
   const hasMobile = Boolean(project.mobileImage);
   const showingMobile = hasMobile && flipped;
   const reduceMotion = useReducedMotion();
   const angle = useMotionValue(0);
+  const headingId = `showcase-heading-${project.id}`;
+
   // Narrow the card around the phone, only while the phone side is facing.
   const cardWidth = (progress: number) =>
     `calc(100% - max(0px, 100% - 28rem) * ${progress})`;
   const turningWidth = useTransform(angle, (a) =>
     cardWidth(Math.min(Math.max((a - 90) / 90, 0), 1)),
   );
+
   return (
-    <section
-      aria-labelledby="showcase-heading"
+    <article
+      aria-labelledby={headingId}
       className="border-t border-slate-100 px-5 py-20 sm:px-8 sm:py-28"
     >
       <div className="mx-auto max-w-6xl">
         <div className="mb-10 flex flex-col gap-6 sm:mb-16 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-xl">
             <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-teal-800">
-              Project spotlight
+              {project.label}
             </p>
             <h2
-              id="showcase-heading"
+              id={headingId}
               className="text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl"
             >
               {project.name}
@@ -253,7 +274,7 @@ export default function ProjectShowcase({
               angle={angle}
               flipped={showingMobile}
               onFlipChange={setFlipped}
-              ariaLabel={`Flip ${project.name} preview between desktop and mobile`}
+              ariaLabel={`Swipe or tap to flip ${project.name} preview between laptop and phone`}
               front={
                 <LaptopMockup
                   image={project.desktopImage}
@@ -279,7 +300,9 @@ export default function ProjectShowcase({
                 ) : (
                   <Monitor aria-hidden="true" className="size-4" />
                 )}
-                {showingMobile ? "Mobile preview" : "Desktop preview"}
+                {showingMobile
+                  ? "Mobile preview · Swipe or tap"
+                  : "Desktop preview · Swipe or tap"}
               </span>
               {hasMobile && (
                 <ActionButton
@@ -295,6 +318,20 @@ export default function ProjectShowcase({
           </m.div>
         </div>
       </div>
+    </article>
+  );
+}
+
+export default function ProjectShowcase({
+  projects = showcaseProjects,
+}: {
+  projects?: ShowcaseProject[];
+}) {
+  return (
+    <section id="projects" aria-label="Featured projects">
+      {projects.map((project) => (
+        <SpotlightItem key={project.id} project={project} />
+      ))}
     </section>
   );
 }

@@ -27,6 +27,14 @@ const variants = {
     baseColor: "#d9f58a",
     focus: "#b7e737",
   },
+  /** Main action on the dark Genie page. */
+  genie: {
+    tint: "#E1EE04",
+    textColor: "#0D0D0D",
+    lineColor: "#ffffff",
+    baseColor: "#f3f87a",
+    focus: "#E1EE04",
+  },
 };
 
 interface ActionButtonProps extends SpecularButtonProps {

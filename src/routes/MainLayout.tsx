@@ -14,6 +14,12 @@ const MainLayout = createBrowserRouter([
         element: <HomePage />,
       },
       {
+        path: "projects/genie",
+        lazy: async () => ({
+          Component: (await import("../Pages/GeniePage")).default,
+        }),
+      },
+      {
         path: "projects/stockwise",
         lazy: async () => ({
           Component: (await import("../Pages/StockwisePage")).default,

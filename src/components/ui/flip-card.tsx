@@ -122,9 +122,17 @@ export function FlipCard({
     return () => controls.stop();
   }, [angle, shown, reduceMotion, stiffness, damping]);
 
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const swipedRef = useRef(false);
+
   const resetTilt = () => {
     tiltX.set(0);
     tiltY.set(0);
+  };
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (!canFlip) return;
+    swipedRef.current = false;
+    swipeStart.current = { x: event.clientX, y: event.clientY };
   };
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (!tilt || reduceMotion || event.pointerType !== "mouse") return;
@@ -132,11 +140,35 @@ export function FlipCard({
     tiltX.set((0.5 - (event.clientY - rect.top) / rect.height) * 2 * tiltMax);
     tiltY.set(((event.clientX - rect.left) / rect.width - 0.5) * 2 * tiltMax);
   };
+  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (!start || !canFlip) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) >= 36 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      swipedRef.current = true;
+      flip();
+      window.setTimeout(() => {
+        swipedRef.current = false;
+      }, 0);
+    }
+  };
+  const onPointerCancel = () => {
+    swipeStart.current = null;
+  };
   const flip = () => {
     const next = !shown;
     if (flipped === undefined) setInner(next);
     onFlipChange?.(next);
     resetTilt();
+  };
+  const handleTriggerClick = () => {
+    if (swipedRef.current) {
+      swipedRef.current = false;
+      return;
+    }
+    flip();
   };
 
   return (
@@ -147,7 +179,10 @@ export function FlipCard({
         className,
       )}
       style={{ perspective }}
+      onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerCancel}
       onPointerLeave={resetTilt}
     >
       <m.div
@@ -201,7 +236,7 @@ export function FlipCard({
           className="project-flip-card__trigger"
           aria-label={ariaLabel}
           aria-pressed={shown}
-          onClick={flip}
+          onClick={handleTriggerClick}
         />
       )}
     </div>

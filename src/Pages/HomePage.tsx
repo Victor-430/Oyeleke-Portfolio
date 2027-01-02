@@ -4,7 +4,6 @@ import Hero from "../components/Hero";
 
 // Below-the-fold sections load as separate chunks so Hero parses and paints faster.
 const ProjectShowcase = lazy(() => import("../components/ProjectShowcase"));
-const Projects = lazy(() => import("../components/Projects"));
 const TechStack = lazy(() => import("../components/TechStack"));
 const Workflow = lazy(() => import("../components/Workflow"));
 const About = lazy(() => import("../components/About"));
@@ -32,7 +31,6 @@ const HomePage = () => {
       <Hero />
       <Suspense fallback={null}>
         <ProjectShowcase />
-        <Projects />
         <TechStack />
         <Workflow />
         <About />
