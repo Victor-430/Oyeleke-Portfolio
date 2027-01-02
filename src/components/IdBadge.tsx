@@ -137,32 +137,36 @@ function CssBadge({
             className="css-badge__rotor relative block h-full w-full cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
             data-flipped={flipped ? "" : undefined}
           >
-            <span
-              className="css-badge__face absolute inset-0 overflow-hidden"
-              style={cardFaceMaskStyle}
-            >
-              <img
-                src={badgeFront}
-                alt=""
-                fetchPriority="high"
-                decoding="async"
-                draggable={false}
-                className="h-full w-full object-cover"
-              />
-              <SlotBevel />
+            <span className="css-badge__face css-badge__face--front absolute inset-0">
+              <span
+                className="block h-full w-full overflow-hidden"
+                style={cardFaceMaskStyle}
+              >
+                <img
+                  src={badgeFront}
+                  alt=""
+                  fetchPriority="high"
+                  decoding="async"
+                  draggable={false}
+                  className="h-full w-full object-cover"
+                />
+                <SlotBevel />
+              </span>
             </span>
-            <span
-              className="css-badge__face css-badge__face--back absolute inset-0 overflow-hidden bg-white"
-              style={cardFaceMaskStyle}
-            >
-              <img
-                src={badgeBack}
-                alt=""
-                decoding="async"
-                draggable={false}
-                className="h-full w-full object-cover"
-              />
-              <SlotBevel />
+            <span className="css-badge__face css-badge__face--back absolute inset-0">
+              <span
+                className="block h-full w-full overflow-hidden bg-white"
+                style={cardFaceMaskStyle}
+              >
+                <img
+                  src={badgeBack}
+                  alt=""
+                  decoding="async"
+                  draggable={false}
+                  className="h-full w-full object-cover"
+                />
+                <SlotBevel />
+              </span>
             </span>
           </button>
 

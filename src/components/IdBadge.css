@@ -10,11 +10,11 @@
   perspective: 1000px;
 }
 
+/* Keep this element free of filter/overflow so transform-style: preserve-3d is never flattened. */
 .css-badge__rotor {
   transform-style: preserve-3d;
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
-  filter: drop-shadow(0 14px 20px rgba(2, 6, 23, 0.24));
 }
 
 .css-badge__rotor[data-flipped] {
@@ -24,10 +24,15 @@
 .css-badge__face {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  filter: drop-shadow(0 14px 20px rgba(2, 6, 23, 0.24));
+}
+
+.css-badge__face--front {
+  transform: rotateY(0deg) translateZ(0.5px);
 }
 
 .css-badge__face--back {
-  transform: rotateY(180deg);
+  transform: rotateY(180deg) translateZ(0.5px);
 }
 
 @keyframes css-badge-sway {
