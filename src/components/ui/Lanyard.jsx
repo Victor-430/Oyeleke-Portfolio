@@ -23,7 +23,7 @@ const RING_RADIUS = 0.095;
 const RING_TUBE = 0.0135;
 const EYELET_RADIUS = 0.036;
 const CLAMP_BODY = 0.15;
-const FACE_WIDTH = 1024;
+const FACE_WIDTH = 640;
 
 const FINISHES = {
   glossy: { roughness: 0.42, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, foil: 0, anisotropy: 0 },
@@ -337,7 +337,7 @@ const makeCanvasTexture = (canvas, anisotropy) => {
 };
 
 const buildGrainTexture = () => {
-  const size = 128;
+  const size = 64;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -374,7 +374,7 @@ const buildGrainTexture = () => {
 };
 
 const buildWeaveTexture = () => {
-  const size = 128;
+  const size = 64;
   const threads = 8;
   const random = seeded(19);
   const fiber = Float32Array.from({ length: size * size }, () => random());
@@ -722,12 +722,15 @@ const Lanyard = ({
   breeze = 0.5,
   interactive = true,
   intro = true,
+  onReady,
   className = '',
   style
 }) => {
   const containerRef = useRef(null);
   const settingsRef = useRef(null);
   const applyRef = useRef(null);
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
 
   settingsRef.current = {
     frontImage,
@@ -773,6 +776,9 @@ const Lanyard = ({
     const canvas = renderer.domElement;
     canvas.className = 'lanyard-canvas';
     canvas.setAttribute('aria-hidden', 'true');
+    // Keep hidden until the front texture is painted and shaders finish compiling asynchronously.
+    canvas.style.opacity = '0';
+    canvas.style.transition = 'opacity 180ms ease';
     // Local addition: inside a [data-lanyard-stage] ancestor the canvas covers that whole
     // element, so the card can be dragged over its content. The container still sets where
     // the card hangs and how big it is. Pointer events reach the page except over the card.
@@ -781,7 +787,7 @@ const Lanyard = ({
     if (stage) canvas.classList.add('lanyard-canvas--stage');
     surface.appendChild(canvas);
 
-    const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     const scene = new THREE.Scene();
     const environment = buildEnvironment(renderer);
     scene.environment = environment.texture;
@@ -821,30 +827,44 @@ const Lanyard = ({
         .replace('#include <opaque_fragment>', `${FOIL_FRAGMENT_BODY}\n#include <opaque_fragment>`);
     };
 
-    const frontMaterial = new THREE.MeshPhysicalMaterial({
+    // Only compile the heavy physical + Voronoi foil shaders when the finish actually needs them.
+    const needsPhysical = settingsRef.current.finish !== 'matte';
+    const needsFoil = settingsRef.current.finish === 'holographic';
+    const CardMaterial = needsPhysical ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
+    const frontMaterial = new CardMaterial({
       map: frontTexture,
       normalMap: grain,
       normalScale: new THREE.Vector2(0.06, 0.06)
     });
-    const backMaterial = new THREE.MeshPhysicalMaterial({
+    const backMaterial = new CardMaterial({
       map: backTexture,
       normalMap: grain,
       normalScale: new THREE.Vector2(0.06, 0.06)
     });
-    frontMaterial.onBeforeCompile = injectFoil;
-    backMaterial.onBeforeCompile = injectFoil;
-    const edgeMaterial = new THREE.MeshPhysicalMaterial();
+    if (needsFoil) {
+      frontMaterial.onBeforeCompile = injectFoil;
+      backMaterial.onBeforeCompile = injectFoil;
+    }
+    const edgeMaterial = needsPhysical ? new THREE.MeshPhysicalMaterial() : new THREE.MeshStandardMaterial();
     const metalMaterial = new THREE.MeshStandardMaterial({ metalness: 1 });
-    const bandMaterial = new THREE.MeshPhysicalMaterial({
-      map: strapTexture,
-      normalMap: weave,
-      normalScale: new THREE.Vector2(0.7, 0.7),
-      roughness: 0.68,
-      sheen: 1,
-      sheenRoughness: 0.42,
-      sheenColor: new THREE.Color(0.32, 0.32, 0.34),
-      side: THREE.DoubleSide
-    });
+    const bandMaterial = needsPhysical
+      ? new THREE.MeshPhysicalMaterial({
+          map: strapTexture,
+          normalMap: weave,
+          normalScale: new THREE.Vector2(0.7, 0.7),
+          roughness: 0.68,
+          sheen: 1,
+          sheenRoughness: 0.42,
+          sheenColor: new THREE.Color(0.32, 0.32, 0.34),
+          side: THREE.DoubleSide
+        })
+      : new THREE.MeshStandardMaterial({
+          map: strapTexture,
+          normalMap: weave,
+          normalScale: new THREE.Vector2(0.7, 0.7),
+          roughness: 0.82,
+          side: THREE.DoubleSide
+        });
 
     const cardGroup = new THREE.Group();
     const bodyMesh = new THREE.Mesh(undefined, edgeMaterial);
@@ -885,7 +905,38 @@ const Lanyard = ({
     let placed = false;
     let press = null;
     let imageToken = 0;
+    let imagesReady = !settingsRef.current.frontImage;
+    let ready = false;
+    let preparing = false;
+    const canvasRect = { left: 0, top: 0, width: 1, height: 1 };
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+    const revealWhenReady = () => {
+      if (ready || preparing || !imagesReady || !alive) return;
+      preparing = true;
+      const s = settingsRef.current;
+      placeHanging(sim, layout, s.intro && !reducedMotion);
+      placed = true;
+      cardGroup.position.copy(sim.body.position);
+      cardGroup.quaternion.copy(sim.body.quaternion);
+      updateBand();
+      const finish = () => {
+        if (!alive) return;
+        ready = true;
+        preparing = false;
+        render();
+        canvas.style.opacity = '1';
+        onReadyRef.current?.();
+        // Reset clock right after shader compile so frame 1 never leaps forward.
+        last = performance.now();
+        start();
+      };
+      if (typeof renderer.compileAsync === 'function') {
+        renderer.compileAsync(scene, camera).then(finish, finish);
+      } else {
+        finish();
+      }
+    };
 
     const paintFaces = () => {
       const s = settingsRef.current;
@@ -976,6 +1027,9 @@ const Lanyard = ({
       const imageKey = `${s.frontImage}|${s.backImage}|${s.strapImage}`;
       if (imageKey !== applied.imageKey) {
         const token = ++imageToken;
+        if (!s.frontImage) {
+          imagesReady = true;
+        }
         Promise.all([
           loadImage(imageCache, s.frontImage),
           loadImage(imageCache, s.backImage),
@@ -985,12 +1039,14 @@ const Lanyard = ({
           images.front = front;
           images.back = back;
           images.strap = strap;
+          imagesReady = true;
           paintFaces();
           repaintStrap();
+          revealWhenReady();
         });
       }
       const faceKey = `${layoutKey}|${s.cardColor}|${s.imageFit}`;
-      if (faceKey !== applied.faceKey) paintFaces();
+      if (faceKey !== applied.faceKey && imagesReady) paintFaces();
       if (s.strapColor !== applied.strapColor) repaintStrap();
 
       const finish = FINISHES[s.finish] || FINISHES.glossy;
@@ -998,17 +1054,21 @@ const Lanyard = ({
       [frontMaterial, backMaterial].forEach(material => {
         material.roughness = finish.roughness;
         material.metalness = finish.metalness;
-        material.clearcoat = finish.clearcoat;
-        material.clearcoatRoughness = finish.clearcoatRoughness;
-        material.anisotropy = finish.anisotropy;
+        if ('clearcoat' in material) {
+          material.clearcoat = finish.clearcoat;
+          material.clearcoatRoughness = finish.clearcoatRoughness;
+          material.anisotropy = finish.anisotropy;
+        }
       });
       foilUniforms.foilStrength.value = finish.foil;
       foilUniforms.foilAspect.value = layout.height / layout.width;
       edgeMaterial.color.setRGB(card[0] * 0.92, card[1] * 0.92, card[2] * 0.92, THREE.SRGBColorSpace);
       edgeMaterial.roughness = Math.min(finish.roughness, 0.35);
       edgeMaterial.metalness = finish.metalness;
-      edgeMaterial.clearcoat = 1;
-      edgeMaterial.clearcoatRoughness = 0.08;
+      if ('clearcoat' in edgeMaterial) {
+        edgeMaterial.clearcoat = 1;
+        edgeMaterial.clearcoatRoughness = 0.08;
+      }
       const metalLook = METALS[s.metal] || METALS.silver;
       metalMaterial.color.set(metalLook.color);
       metalMaterial.roughness = metalLook.roughness;
@@ -1020,7 +1080,8 @@ const Lanyard = ({
       canvas.style.touchAction = s.interactive ? 'pan-y' : 'auto';
 
       applied = { layoutKey, framingKey, imageKey, faceKey, strapColor: s.strapColor, strapScale };
-      start();
+      if (ready) start();
+      else revealWhenReady();
     };
 
     const points = Array.from({ length: SAMPLES }, () => new THREE.Vector3());
@@ -1155,7 +1216,7 @@ const Lanyard = ({
     };
 
     const start = () => {
-      if (raf || !visible || !alive) return;
+      if (raf || !visible || !alive || !ready) return;
       sim.calm = 0;
       last = performance.now();
       raf = requestAnimationFrame(tick);
@@ -1164,11 +1225,18 @@ const Lanyard = ({
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
 
-    const toPointer = event => {
+    const syncCanvasRect = () => {
       const rect = canvas.getBoundingClientRect();
+      canvasRect.left = rect.left;
+      canvasRect.top = rect.top;
+      canvasRect.width = Math.max(1, rect.width);
+      canvasRect.height = Math.max(1, rect.height);
+    };
+
+    const toPointer = event => {
       pointer.set(
-        ((event.clientX - rect.left) / rect.width) * 2 - 1,
-        -((event.clientY - rect.top) / rect.height) * 2 + 1
+        ((event.clientX - canvasRect.left) / canvasRect.width) * 2 - 1,
+        -((event.clientY - canvasRect.top) / canvasRect.height) * 2 + 1
       );
       raycaster.setFromCamera(pointer, camera);
     };
@@ -1197,7 +1265,7 @@ const Lanyard = ({
     };
 
     const onPointerDown = event => {
-      if (!settingsRef.current.interactive || event.button > 0) return;
+      if (!ready || !settingsRef.current.interactive || event.button > 0) return;
       toPointer(event);
       const hit = pickCard();
       if (!hit) return;
@@ -1216,7 +1284,7 @@ const Lanyard = ({
     };
 
     const onPointerMove = event => {
-      if (!settingsRef.current.interactive) return;
+      if (!ready || !settingsRef.current.interactive) return;
       toPointer(event);
       if (sim.grab) {
         if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6) press = null;
@@ -1241,7 +1309,7 @@ const Lanyard = ({
     };
 
     const onTouchStart = event => {
-      if (!settingsRef.current.interactive || event.touches.length !== 1) return;
+      if (!ready || !settingsRef.current.interactive || event.touches.length !== 1) return;
       toPointer(event.touches[0]);
       if (pickCard()) event.preventDefault();
     };
@@ -1262,10 +1330,11 @@ const Lanyard = ({
       view.stageHeight = Math.max(1, surface.clientHeight);
       view.left = Math.round(box.left - bounds.left);
       view.top = Math.round(box.top - bounds.top);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(view.stageWidth, view.stageHeight, false);
+      syncCanvasRect();
       apply();
-      render();
+      if (ready) render();
     };
 
     const resizeObserver = new ResizeObserver(resize);
@@ -1273,12 +1342,19 @@ const Lanyard = ({
     if (stage) resizeObserver.observe(stage);
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (visible) start();
+      if (visible) {
+        syncCanvasRect();
+        start();
+      }
     });
     intersectionObserver.observe(surface);
+    const onScroll = () => {
+      if (visible) syncCanvasRect();
+    };
     const onVisibility = () => {
       if (!document.hidden) start();
     };
+    window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
 
     applyRef.current = apply;
@@ -1290,6 +1366,7 @@ const Lanyard = ({
       applyRef.current = null;
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
+      window.removeEventListener('scroll', onScroll);
       document.removeEventListener('visibilitychange', onVisibility);
       surface.removeEventListener('pointerdown', onPointerDown);
       surface.removeEventListener('pointermove', onPointerMove);

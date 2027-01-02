@@ -21,6 +21,8 @@ export interface LanyardProps {
   breeze?: number;
   interactive?: boolean;
   intro?: boolean;
+  /** Fires once the card texture is painted and the first WebGL frame has rendered. */
+  onReady?: () => void;
   className?: string;
   style?: CSSProperties;
 }
