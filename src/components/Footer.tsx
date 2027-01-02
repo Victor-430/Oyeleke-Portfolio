@@ -193,14 +193,14 @@ const Footer = () => {
               className="pointer-events-none mx-auto mt-12 w-full max-w-[96rem] select-none overflow-hidden px-1 py-1 sm:mt-16 sm:px-2"
             >
               <p
-                className="whitespace-nowrap text-center text-[clamp(1.3rem,6.65vw,7.25rem)] font-bold uppercase leading-[1.04] tracking-[-0.035em] text-[#3C464C]"
+                className="whitespace-nowrap text-center text-[clamp(1.3rem,6.65vw,7.25rem)] font-bold uppercase leading-[1.04] tracking-[-0.035em] text-[#b0d5ec] opacity-[0.16]"
                 style={{
                   textShadow:
-                    "0 -1.5px 1px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.1)",
+                    "0 -1.5px 1px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.15)",
                   WebkitMaskImage:
-                    "linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 18%, rgba(0, 0, 0, 0.55) 68%, rgba(0, 0, 0, 0.08) 100%)",
+                    "linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 14%, rgba(0, 0, 0, 0.45) 64%, rgba(0, 0, 0, 0) 100%)",
                   maskImage:
-                    "linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 18%, rgba(0, 0, 0, 0.55) 68%, rgba(0, 0, 0, 0.08) 100%)",
+                    "linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 14%, rgba(0, 0, 0, 0.45) 64%, rgba(0, 0, 0, 0) 100%)",
                 }}
               >
                 Architect. Design. Build.
