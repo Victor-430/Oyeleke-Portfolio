@@ -37,10 +37,10 @@ function ProjectCard({
           : { opacity: 0, y: 40 }
       }
       transition={{ duration: 0.6, delay: index * 0.15 }}
-      className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 sm:rounded-[2rem] sm:p-8"
+      className="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 sm:rounded-[2rem] sm:p-8"
     >
       <div>
-        <div className="rounded-xl bg-slate-50/70 px-2 pb-4 pt-5 sm:px-4">
+        <div className="rounded-xl bg-slate-50/70 px-1.5 pb-4 pt-5 sm:px-4">
           <FlipCard
             tiltMax={3}
             flipped={showingMobile}
@@ -63,12 +63,15 @@ function ProjectCard({
               ) : undefined
             }
           />
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-medium tracking-wide text-slate-500">
-            <span aria-live="polite" className="inline-flex items-center gap-1.5">
+          <div className="mt-4 flex flex-nowrap items-center justify-center gap-2 text-[11px] font-medium text-slate-500 sm:gap-x-4 sm:text-xs sm:tracking-wide">
+            <span
+              aria-live="polite"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap"
+            >
               {showingMobile ? (
-                <Smartphone aria-hidden="true" className="size-3.5" />
+                <Smartphone aria-hidden="true" className="size-3.5 shrink-0" />
               ) : (
-                <Monitor aria-hidden="true" className="size-3.5" />
+                <Monitor aria-hidden="true" className="size-3.5 shrink-0" />
               )}
               {showingMobile
                 ? "Mobile · Swipe or tap"
@@ -79,6 +82,7 @@ function ProjectCard({
                 variant="light"
                 size="sm"
                 onClick={() => setFlipped(!showingMobile)}
+                className="min-h-10 shrink-0 !px-3 !py-2 !text-xs sm:min-h-12 sm:!px-5 sm:!py-2.5 sm:!text-sm"
               >
                 <RotateCw aria-hidden="true" className="size-3.5" />
                 {showingMobile ? "Show laptop" : "Show phone"}
@@ -95,11 +99,11 @@ function ProjectCard({
         </p>
       </div>
 
-      <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-slate-100 pt-5">
+      <div className="mt-7 flex flex-nowrap items-center gap-4 border-t border-slate-100 pt-5 sm:gap-x-6">
         {project.caseStudyPath && (
           <Link
             to={project.caseStudyPath}
-            className="inline-flex min-h-11 items-center rounded-md text-sm font-semibold text-teal-800 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
+            className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md text-sm font-semibold text-teal-800 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
           >
             See how it's built
           </Link>
@@ -110,6 +114,7 @@ function ProjectCard({
           href={project.liveUrl}
           target="_blank"
           rel="noopener noreferrer"
+          className="min-h-10 shrink-0 !px-3.5 !py-2 !text-xs sm:min-h-12 sm:!px-5 sm:!py-2.5 sm:!text-sm"
         >
           Visit project
           <ArrowUpRight aria-hidden="true" className="size-4" />
@@ -129,7 +134,7 @@ const Projects = () => {
       id="projects"
       aria-labelledby="projects-heading"
       ref={ref}
-      className="border-t border-slate-100 bg-transparent px-6 py-24 sm:py-32"
+      className="border-t border-slate-100 bg-transparent px-4 py-24 sm:px-6 sm:py-32"
     >
       <div className="mx-auto max-w-6xl">
         <m.div

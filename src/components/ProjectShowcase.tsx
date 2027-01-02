@@ -51,11 +51,11 @@ export default function ProjectShowcase({
               {project.description}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="flex flex-nowrap items-center gap-4 sm:gap-x-6">
             {project.caseStudyPath && (
               <Link
                 to={project.caseStudyPath}
-                className="inline-flex min-h-12 items-center rounded-md text-sm font-semibold text-teal-800 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
+                className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md text-sm font-semibold text-teal-800 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800 sm:min-h-12"
               >
                 See how it's built
               </Link>
@@ -66,6 +66,7 @@ export default function ProjectShowcase({
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
+              className="min-h-10 shrink-0 !px-3.5 !py-2 !text-xs sm:min-h-12 sm:!px-5 sm:!py-2.5 sm:!text-sm"
             >
               Visit project
               <ArrowUpRight aria-hidden="true" className="size-4" />
@@ -108,15 +109,15 @@ export default function ProjectShowcase({
                 ) : undefined
               }
             />
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-xs font-medium tracking-wide text-slate-500 sm:text-sm">
+            <div className="mt-5 flex flex-nowrap items-center justify-center gap-3 text-xs font-medium tracking-wide text-slate-500 sm:gap-x-5 sm:text-sm">
               <span
                 aria-live="polite"
-                className="inline-flex items-center gap-2"
+                className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap"
               >
                 {showingMobile ? (
-                  <Smartphone aria-hidden="true" className="size-4" />
+                  <Smartphone aria-hidden="true" className="size-4 shrink-0" />
                 ) : (
-                  <Monitor aria-hidden="true" className="size-4" />
+                  <Monitor aria-hidden="true" className="size-4 shrink-0" />
                 )}
                 {showingMobile ? "Mobile preview" : "Desktop preview"}
               </span>
@@ -125,6 +126,7 @@ export default function ProjectShowcase({
                   variant="light"
                   size="sm"
                   onClick={() => setFlipped(!showingMobile)}
+                  className="min-h-10 shrink-0 !px-3.5 !py-2 !text-xs sm:min-h-12 sm:!px-5 sm:!py-2.5 sm:!text-sm"
                 >
                   <RotateCw aria-hidden="true" className="size-4" />
                   {showingMobile ? "Show laptop" : "Show phone"}
