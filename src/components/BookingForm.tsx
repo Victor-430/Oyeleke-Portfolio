@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Calendar as CalendarIcon, Clock, Mail } from "lucide-react";
+import { Calendar as CalendarIcon, Clock, Loader2, Mail } from "lucide-react";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import ActionButton from "@/components/ui/action-button";
@@ -248,10 +248,14 @@ Best regards
               disabled={isSubmitting}
               className="sm:flex-1"
             >
-              <Mail
-                aria-hidden="true"
-                className={`size-4 ${isSubmitting ? "animate-spin" : ""}`}
-              />
+              {isSubmitting ? (
+                <Loader2
+                  aria-hidden="true"
+                  className="size-4 animate-spin"
+                />
+              ) : (
+                <Mail aria-hidden="true" className="size-4" />
+              )}
               {isSubmitting ? "Sending..." : "Send Booking Request"}
             </ActionButton>
           </div>
