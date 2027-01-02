@@ -1,4 +1,4 @@
-﻿import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   m,
   useMotionValue,
@@ -55,8 +55,12 @@ function LaptopMockup({ image, alt }: { image: string; alt: string }) {
   return (
     <div
       ref={host}
-      className="relative mx-auto w-full max-w-5xl"
-      style={{ aspectRatio: "3539 / 2650" }}
+      className="relative mx-auto w-full"
+      style={{
+        aspectRatio: "3539 / 2650",
+        // Keep the laptop inside short 16:9 laptop viewports as well as tall monitors.
+        maxWidth: "min(100%, 59rem, calc(64svh * 3539 / 2650))",
+      }}
     >
       {/* The frame and screen share the PSD's coordinate space, so they resize together. */}
       <div
@@ -112,8 +116,13 @@ function PhoneMockup({ image, alt }: { image: string; alt: string }) {
     <div className="flex w-full items-start justify-center py-2">
       <div
         ref={host}
-        className="relative w-[clamp(200px,27.5vw,240px)] shrink-0"
-        style={{ aspectRatio: "871 / 2214" }}
+        className="relative shrink-0"
+        style={{
+          aspectRatio: "871 / 2214",
+          // Match the laptop's viewport-height cap so the flipped phone also fits on short screens.
+          width:
+            "max(150px, min(clamp(200px, 27.5vw, 240px), calc(64svh * 871 / 2214)))",
+        }}
       >
         {/* Lay out at display size: a full-size 871x2214 layer exceeds the 4096px
             texture limit of many mobile GPUs at 2x density and gets cut off. */}
@@ -224,56 +233,67 @@ export default function ProjectShowcase({
             </ActionButton>
           </div>
         </div>
-        <m.div
-          className="mx-auto rounded-2xl border border-slate-200 bg-white px-3 pb-5 pt-8 sm:rounded-[2rem] sm:px-10 sm:pb-8 sm:pt-12"
+        <div
+          className="mx-auto w-full"
           style={{
-            width: reduceMotion
-              ? cardWidth(showingMobile ? 1 : 0)
-              : turningWidth,
+            // Hug the height-scaled laptop instead of leaving excess horizontal whitespace.
+            maxWidth: "min(100%, 64rem, calc(64svh * 3539 / 2650 + 5rem))",
           }}
         >
-          <FlipCard
-            tiltMax={3}
-            angle={angle}
-            flipped={showingMobile}
-            onFlipChange={setFlipped}
-            ariaLabel={`Flip ${project.name} preview between desktop and mobile`}
-            front={
-              <LaptopMockup
-                image={project.desktopImage}
-                alt={project.desktopAlt}
-              />
-            }
-            back={
-              project.mobileImage ? (
-                <PhoneMockup
-                  image={project.mobileImage}
-                  alt={project.mobileAlt ?? `${project.name} mobile preview`}
+          <m.div
+            className="mx-auto rounded-2xl border border-slate-200 bg-white px-3 pb-5 pt-6 sm:rounded-[2rem] sm:px-10 sm:pb-7 sm:pt-9"
+            style={{
+              width: reduceMotion
+                ? cardWidth(showingMobile ? 1 : 0)
+                : turningWidth,
+            }}
+          >
+            <FlipCard
+              tiltMax={3}
+              angle={angle}
+              flipped={showingMobile}
+              onFlipChange={setFlipped}
+              ariaLabel={`Flip ${project.name} preview between desktop and mobile`}
+              front={
+                <LaptopMockup
+                  image={project.desktopImage}
+                  alt={project.desktopAlt}
                 />
-              ) : undefined
-            }
-          />
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-xs font-medium tracking-wide text-slate-500 sm:text-sm">
-            <span aria-live="polite" className="inline-flex items-center gap-2">
-              {showingMobile ? (
-                <Smartphone aria-hidden="true" className="size-4" />
-              ) : (
-                <Monitor aria-hidden="true" className="size-4" />
-              )}
-              {showingMobile ? "Mobile preview" : "Desktop preview"}
-            </span>
-            {hasMobile && (
-              <ActionButton
-                variant="light"
-                size="sm"
-                onClick={() => setFlipped(!showingMobile)}
+              }
+              back={
+                project.mobileImage ? (
+                  <PhoneMockup
+                    image={project.mobileImage}
+                    alt={project.mobileAlt ?? `${project.name} mobile preview`}
+                  />
+                ) : undefined
+              }
+            />
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-xs font-medium tracking-wide text-slate-500 sm:text-sm">
+              <span
+                aria-live="polite"
+                className="inline-flex items-center gap-2"
               >
-                <RotateCw aria-hidden="true" className="size-4" />
-                {showingMobile ? "Show laptop" : "Show phone"}
-              </ActionButton>
-            )}
-          </div>
-        </m.div>
+                {showingMobile ? (
+                  <Smartphone aria-hidden="true" className="size-4" />
+                ) : (
+                  <Monitor aria-hidden="true" className="size-4" />
+                )}
+                {showingMobile ? "Mobile preview" : "Desktop preview"}
+              </span>
+              {hasMobile && (
+                <ActionButton
+                  variant="light"
+                  size="sm"
+                  onClick={() => setFlipped(!showingMobile)}
+                >
+                  <RotateCw aria-hidden="true" className="size-4" />
+                  {showingMobile ? "Show laptop" : "Show phone"}
+                </ActionButton>
+              )}
+            </div>
+          </m.div>
+        </div>
       </div>
     </section>
   );
