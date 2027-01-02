@@ -1,0 +1,32 @@
+import type { CSSProperties, JSX } from "react";
+
+export interface LanyardProps {
+  frontImage?: string;
+  backImage?: string;
+  imageFit?: "cover" | "contain";
+  cardColor?: string;
+  orientation?: "portrait" | "landscape";
+  finish?: "glossy" | "matte" | "holographic" | "metallic";
+  cornerRadius?: number;
+  size?: number;
+  anchor?: "left" | "center" | "right";
+  strapLength?: number;
+  strapImage?: string;
+  strapColor?: string;
+  strapWidth?: number;
+  metal?: "graphite" | "silver" | "gold";
+  gravity?: number;
+  damping?: number;
+  elasticity?: number;
+  breeze?: number;
+  interactive?: boolean;
+  intro?: boolean;
+  /** Start the 3D card facing the back side (e.g. when handed off from a flipped placeholder). */
+  initialFlipped?: boolean;
+  /** Fires once the card texture is painted and the first WebGL frame has rendered. */
+  onReady?: () => void;
+  className?: string;
+  style?: CSSProperties;
+}
+
+export default function Lanyard(props: LanyardProps): JSX.Element;
