@@ -1,18 +1,9 @@
-import { motion } from "framer-motion";
-import { useInView } from "framer-motion";
+import { m, useInView } from "motion/react";
 import { useRef } from "react";
-import { useOptimole } from "@/utils/useOptimole";
-import OptimoleImage from "./OptimoleImage";
 
 const Collaborations = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
-
-  useOptimole({
-    apiKey: import.meta.env.REACT_APP_OPTIMOLE_KEY || "",
-
-    quality: "85",
-  });
 
   const roles = [
     "UI/UX Designer",
@@ -25,7 +16,7 @@ const Collaborations = () => {
   ];
 
   const imgUrl =
-    "https://mlskg9hbc4ct.i.optimole.com/w:auto/h:auto/q:auto/id:d3b9980d55a1abd36d949c6a125030db/directUpload/Screenshot_2-7-2025_42144_hospital-management-app-web.vercel.app_.jpeg";
+    "https://mlskg9hbc4ct.i.optimole.com/w:800/h:600/q:80/id:d3b9980d55a1abd36d949c6a125030db/directUpload/Screenshot_2-7-2025_42144_hospital-management-app-web.vercel.app_.jpeg";
 
   return (
     <section
@@ -33,7 +24,7 @@ const Collaborations = () => {
       className="border-t border-slate-100 bg-transparent px-6 py-24 sm:py-32"
     >
       <div className="mx-auto max-w-6xl">
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 50 }}
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
           transition={{ duration: 0.8 }}
@@ -45,22 +36,24 @@ const Collaborations = () => {
           <p className="mx-auto max-w-3xl text-lg text-slate-600">
             Worked on a Hospital Management System as part of 3MTT Internship
           </p>
-        </motion.div>
+        </m.div>
 
         <div className="grid items-start gap-12 lg:grid-cols-2">
           {/* Project Description */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, x: -50 }}
             animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -50 }}
             transition={{ duration: 0.8, delay: 0.2 }}
             className="rounded-2xl border border-slate-200 bg-white p-8"
           >
-            <OptimoleImage
+            <img
               src={imgUrl}
               width={800}
               height={600}
+              loading="lazy"
+              decoding="async"
               alt="hospital management system"
-              className="h-[21rem] w-full bg-gray-300"
+              className="h-[21rem] w-full bg-gray-300 object-cover"
             />
 
             <h3 className="my-6 text-2xl font-bold text-teal-800">
@@ -98,8 +91,8 @@ const Collaborations = () => {
                 </span>
               </div>
             </div>
-          </motion.div>
-          <motion.div
+          </m.div>
+          <m.div
             initial={{ opacity: 0, x: -50 }}
             animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 50 }}
             transition={{ duration: 0.8, delay: 0.4 }}
@@ -121,10 +114,10 @@ const Collaborations = () => {
               <strong className="mr-1 text-teal-800">Deployment:</strong>
               Vercel for Frontend and Render for Backend
             </p>
-          </motion.div>
+          </m.div>
 
           {/* Team Collaboration */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, x: 50 }}
             animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 50 }}
             transition={{ duration: 0.8, delay: 0.6 }}
@@ -135,7 +128,7 @@ const Collaborations = () => {
             </h3>
             <div className="grid grid-cols-2 gap-4">
               {roles.map((role, index) => (
-                <motion.div
+                <m.div
                   key={role}
                   initial={{ opacity: 0, y: 20 }}
                   animate={
@@ -145,10 +138,10 @@ const Collaborations = () => {
                   className="rounded-lg border border-slate-200 bg-white p-4 font-medium text-slate-900"
                 >
                   {role}
-                </motion.div>
+                </m.div>
               ))}
             </div>
-          </motion.div>
+          </m.div>
         </div>
       </div>
     </section>

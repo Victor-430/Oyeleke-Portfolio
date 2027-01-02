@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 
 const DEVICES = 10;
 const WINNER = 3;
@@ -15,7 +15,7 @@ export default function LastUnitRace() {
       {Array.from({ length: DEVICES }, (_, index) => {
         const won = index === WINNER;
         return (
-          <motion.div
+          <m.div
             key={index}
             initial={reduceMotion ? false : { opacity: 0.25 }}
             whileInView={{ opacity: 1 }}
@@ -30,7 +30,7 @@ export default function LastUnitRace() {
             <span className="h-1 w-4 rounded-full bg-current opacity-60" />
             <span>{won ? "201" : "409"}</span>
             <span className="h-0.5 w-5 rounded-full bg-current opacity-60" />
-          </motion.div>
+          </m.div>
         );
       })}
     </div>

@@ -613,6 +613,15 @@ export const Cubes = ({
       raf = 0;
       if (!visible || document.hidden) return;
       const s = settingsRef.current;
+      // Throttle idle autoAnimate waves to ~30fps to save GPU/battery; stay full rate when interacting.
+      const interactive =
+        introClock < 99 ||
+        rings.length > 0 ||
+        (pointer.inside && clock - pointer.moved <= 3);
+      if (!interactive && last && now - last < 32) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
       const active = s.paused ? false : step(dt);

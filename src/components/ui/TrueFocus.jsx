@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { m, useReducedMotion } from 'motion/react';
 import './TrueFocus.css';
 
 const CORNERS = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
@@ -132,7 +132,7 @@ const TrueFocus = ({
   return (
     <span className="focus-container" ref={containerRef} style={frameStyle}>
       {focusStyle === 'highlight' && shapes && (
-        <motion.span
+        <m.span
           className="focus-highlight"
           aria-hidden="true"
           initial={{ ...shapes.highlight, opacity: 0 }}
@@ -168,7 +168,7 @@ const TrueFocus = ({
       {shapes && corners && focusStyle !== 'highlight' && (
         <span className="focus-frame" aria-hidden="true">
           {focusStyle === 'box' && (
-            <motion.span
+            <m.span
               className="focus-box"
               initial={{ ...shapes.box, opacity: 0 }}
               animate={{ ...shapes.box, opacity: 1 }}
@@ -176,7 +176,7 @@ const TrueFocus = ({
             />
           )}
           {focusStyle === 'underline' && (
-            <motion.span
+            <m.span
               className="focus-underline"
               initial={{ ...shapes.underline, opacity: 0 }}
               animate={{ ...shapes.underline, opacity: 1 }}
@@ -186,7 +186,7 @@ const TrueFocus = ({
           {focusStyle !== 'box' &&
             focusStyle !== 'underline' &&
             CORNERS.map(corner => (
-              <motion.span
+              <m.span
                 key={corner}
                 className={`corner ${corner}`}
                 initial={{ ...corners[corner], opacity: 0 }}

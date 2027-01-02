@@ -1,5 +1,4 @@
-import { motion } from "framer-motion";
-import { useInView } from "framer-motion";
+import { m, useInView } from "motion/react";
 import { useRef } from "react";
 
 const SoftSkills = () => {
@@ -31,7 +30,7 @@ const SoftSkills = () => {
       className="border-t border-slate-100 bg-transparent px-6 py-24 sm:py-32"
     >
       <div className="mx-auto max-w-6xl">
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 50 }}
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
           transition={{ duration: 0.8 }}
@@ -40,11 +39,11 @@ const SoftSkills = () => {
           <h2 className="mb-6 text-4xl font-bold text-slate-950 md:text-5xl">
             Soft Skills
           </h2>
-        </motion.div>
+        </m.div>
 
         <div className="grid gap-8 md:grid-cols-3">
           {skills.map((skill, index) => (
-            <motion.div
+            <m.div
               key={skill.name}
               initial={{ opacity: 0, scale: 0.8 }}
               animate={
@@ -54,13 +53,13 @@ const SoftSkills = () => {
               whileHover={{ scale: 1.05, y: -10 }}
               className="group text-center"
             >
-              <motion.div
+              <m.div
                 whileHover={{ rotate: 360 }}
                 transition={{ duration: 0.6 }}
                 className={`mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-full border border-slate-200 bg-white text-4xl transition-shadow duration-300 group-hover:shadow-2xl`}
               >
                 {skill.icon}
-              </motion.div>
+              </m.div>
 
               <h3 className="mb-4 text-2xl font-bold text-slate-900 transition-colors duration-300 group-hover:text-teal-800">
                 {skill.name}
@@ -69,7 +68,7 @@ const SoftSkills = () => {
               <p className="leading-relaxed text-slate-600">
                 {skill.description}
               </p>
-            </motion.div>
+            </m.div>
           ))}
         </div>
       </div>

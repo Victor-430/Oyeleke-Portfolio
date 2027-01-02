@@ -10,7 +10,7 @@ import {
 } from "react";
 import {
   animate,
-  motion,
+  m,
   useMotionValue,
   useReducedMotion,
   useSpring,
@@ -150,11 +150,11 @@ export function FlipCard({
       onPointerMove={onPointerMove}
       onPointerLeave={resetTilt}
     >
-      <motion.div
+      <m.div
         className="project-flip-card__tilt"
         style={reduceMotion ? undefined : { rotateX: tiltX, rotateY: tiltY }}
       >
-        <motion.div
+        <m.div
           className="project-flip-card__rotor"
           style={{
             height: reduceMotion ? (restingHeight ?? "auto") : turningHeight,
@@ -193,8 +193,8 @@ export function FlipCard({
               </div>
             </div>
           )}
-        </motion.div>
-      </motion.div>
+        </m.div>
+      </m.div>
       {canFlip && (
         <button
           type="button"

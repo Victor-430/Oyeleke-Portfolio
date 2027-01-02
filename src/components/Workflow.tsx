@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { m, useInView, useReducedMotion } from "motion/react";
 import AgentRelay from "@/components/ui/AgentRelay";
 import { cn } from "@/lib/utils";
 
@@ -95,16 +95,16 @@ const Workflow = () => {
       className="border-t border-slate-100 bg-transparent px-6 py-24 sm:py-32"
     >
       <div className="mx-auto max-w-6xl">
-        <motion.h2
+        <m.h2
           {...reveal}
           transition={{ duration: 0.8 }}
           id="workflow-heading"
           className="mb-16 text-center text-4xl font-bold text-slate-950 md:text-5xl"
         >
           My Workflow
-        </motion.h2>
+        </m.h2>
 
-        <motion.div
+        <m.div
           {...reveal}
           transition={{ duration: 0.8, delay: 0.15 }}
           className="grid items-center gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16"
@@ -155,7 +155,7 @@ const Workflow = () => {
               </div>
             ))}
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );

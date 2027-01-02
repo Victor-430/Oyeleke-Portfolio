@@ -1,24 +1,16 @@
-import { motion } from "framer-motion";
-import { useInView } from "framer-motion";
+import { m, useInView, useReducedMotion } from "motion/react";
 import { useRef } from "react";
 import { ExternalLink } from "lucide-react";
-import { useOptimole } from "../utils/useOptimole";
-import OptimoleImage from "./OptimoleImage";
 import ActionButton from "@/components/ui/action-button";
 
 const Projects = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
-
-  useOptimole({
-    apiKey: import.meta.env.REACT_APP_OPTIMOLE_KEY || "",
-
-    quality: "85",
-  });
+  const reduceMotion = useReducedMotion();
 
   const projects = [
     {
-      img: "https://mlskg9hbc4ct.i.optimole.com/w:auto/h:auto/q:auto/id:35143f525187a7b74ce0c712cf5808b0/directUpload/Screenshot_2-7-2025_41828_hospital-management-app-web.vercel.app_.jpeg",
+      img: "https://mlskg9hbc4ct.i.optimole.com/w:800/h:600/q:80/id:35143f525187a7b74ce0c712cf5808b0/directUpload/Screenshot_2-7-2025_41828_hospital-management-app-web.vercel.app_.jpeg",
       title: "Hospital Management",
       description: "An healthcare management system with role-based access",
       TechStack:
@@ -26,7 +18,7 @@ const Projects = () => {
       liveUrl: "https://hospital-management-app-web.vercel.app/",
     },
     {
-      img: "https://mlskg9hbc4ct.i.optimole.com/w:auto/h:auto/q:auto/id:e79257432520a37921039e5967747857/directUpload/Screenshot_2-7-2025_43210_shopify-kappa-blue.vercel.app_.jpeg",
+      img: "https://mlskg9hbc4ct.i.optimole.com/w:800/h:600/q:80/id:e79257432520a37921039e5967747857/directUpload/Screenshot_2-7-2025_43210_shopify-kappa-blue.vercel.app_.jpeg",
       title: "Shopify Store",
       description:
         "E-commerce platform with modern design, user authentication, cart management, checkout process",
@@ -34,14 +26,14 @@ const Projects = () => {
       liveUrl: "https://shopify-kappa-blue.vercel.app/",
     },
     {
-      img: "https://mlskg9hbc4ct.i.optimole.com/w:auto/h:auto/q:auto/id:b163a2eadc364fb4cf8c3a827c5a2232/directUpload/IP-adress-tracker.jpg",
+      img: "https://mlskg9hbc4ct.i.optimole.com/w:800/h:600/q:80/id:b163a2eadc364fb4cf8c3a827c5a2232/directUpload/IP-adress-tracker.jpg",
       title: "IP Locator",
       description: "Real-time IP address tracking and geolocation service",
       TechStack: "React, Tailwind CSS, Typescript",
       liveUrl: "https://ip-tracker-location.vercel.app/",
     },
     {
-      img: "https://mlskg9hbc4ct.i.optimole.com/w:auto/h:auto/q:auto/id:c7543526b6ac3c1798c530e5cb4f0425/directUpload/Screenshot_2-7-2025_43028_easy-bank-rouge.vercel.app_.jpeg",
+      img: "https://mlskg9hbc4ct.i.optimole.com/w:800/h:600/q:80/id:c7543526b6ac3c1798c530e5cb4f0425/directUpload/Screenshot_2-7-2025_43028_easy-bank-rouge.vercel.app_.jpeg",
       title: "Easy Bank",
       description:
         "A website show casing the product and services of a Fintech bank",
@@ -57,9 +49,13 @@ const Projects = () => {
       className="border-t border-slate-100 bg-transparent px-6 py-24 sm:py-32"
     >
       <div className="mx-auto max-w-6xl">
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
+        <m.div
+          initial={reduceMotion ? false : { opacity: 0, y: 50 }}
+          animate={
+            isInView || reduceMotion
+              ? { opacity: 1, y: 0 }
+              : { opacity: 0, y: 50 }
+          }
           transition={{ duration: 0.8 }}
           className="mb-16 text-center"
         >
@@ -69,25 +65,31 @@ const Projects = () => {
           <p className="mx-auto max-w-2xl text-lg text-slate-600">
             A showcase of my recent work and contributions
           </p>
-        </motion.div>
+        </m.div>
 
         <div className="grid gap-8 lg:grid-cols-2">
           {projects.map((project, index) => (
-            <motion.div
+            <m.div
               key={project.title}
-              initial={{ opacity: 0, y: 50 }}
-              animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 50 }}
+              animate={
+                isInView || reduceMotion
+                  ? { opacity: 1, y: 0 }
+                  : { opacity: 0, y: 50 }
+              }
               transition={{ duration: 0.6, delay: index * 0.2 }}
-              whileHover={{ y: -10, scale: 1.02 }}
+              whileHover={reduceMotion ? undefined : { y: -10, scale: 1.02 }}
               className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"
             >
               {/* Content */}
               <div className="relative z-10">
                 {project.img && (
-                  <OptimoleImage
+                  <img
                     src={project.img}
                     width={800}
                     height={600}
+                    loading="lazy"
+                    decoding="async"
                     alt={project.title}
                     className="aspect-[4/3] w-full rounded-lg bg-white object-cover"
                   />
@@ -111,7 +113,7 @@ const Projects = () => {
                   View Live
                 </ActionButton>
               </div>
-            </motion.div>
+            </m.div>
           ))}
         </div>
       </div>

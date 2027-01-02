@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import ActionButton from "@/components/ui/action-button";
 import TrueFocus from "@/components/ui/TrueFocus";
 import IdBadge from "./IdBadge";
@@ -16,7 +16,7 @@ const Hero = () => {
       <div className="mx-auto grid min-h-[100svh] w-full max-w-[76rem] lg:grid-cols-[1.25fr_1fr]">
         {/* Hangs from the top of the page: above the headline on phones, beside it on desktop. */}
         <IdBadge className="h-[26rem] sm:h-[30rem] lg:order-last lg:h-full lg:max-h-[60rem]" />
-        <motion.div
+        <m.div
           initial={reduceMotion ? false : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
@@ -54,7 +54,7 @@ const Hero = () => {
               <ArrowRight aria-hidden="true" className="size-4" />
             </ActionButton>
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );

@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
 
 const hobbies = ["📚 Reading books", "🎸 Playing guitar", "🎬 Movies"];
 
@@ -17,11 +17,38 @@ function HobbyList() {
   );
 }
 
-/** A folder whose hobbies float out. The height leaves room for them above it. */
+/** A folder whose hobbies float out. Scales its spread to the container so it never overflows on mobile. */
 export default function HobbiesFolder({ load }: { load: boolean }) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [containerWidth, setContainerWidth] = useState(0);
+
+  useLayoutEffect(() => {
+    const el = hostRef.current;
+    if (!el) return;
+    const measure = () => setContainerWidth(el.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Keep the physics zone (2 * spread + 16px) and folder inside the column on narrow screens.
+  const folderWidth =
+    containerWidth > 0
+      ? Math.min(220, Math.max(176, Math.floor(containerWidth - 32)))
+      : 200;
+  const folderHeight = Math.round((folderWidth / 220) * 150);
+  const spread =
+    containerWidth > 0
+      ? Math.min(140, Math.max(76, Math.floor(containerWidth / 2 - 24)))
+      : 100;
+
   return (
-    <div className="flex h-80 items-end justify-center pb-4">
-      {load && (
+    <div
+      ref={hostRef}
+      className="flex h-80 w-full min-w-0 max-w-full items-end justify-center overflow-x-clip pb-4"
+    >
+      {load && containerWidth > 0 && (
         <Suspense fallback={null}>
           <FolderFloat
             items={hobbies}
@@ -35,9 +62,9 @@ export default function HobbiesFolder({ load }: { load: boolean }) {
             itemColor="#ccfbf1"
             itemTextColor="#134e4a"
             labelColor="#ffffff"
-            width={220}
-            height={150}
-            spread={140}
+            width={folderWidth}
+            height={folderHeight}
+            spread={spread}
           />
         </Suspense>
       )}

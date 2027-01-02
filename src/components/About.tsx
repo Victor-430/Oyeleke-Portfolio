@@ -1,10 +1,12 @@
-import { motion, useInView, useReducedMotion } from "motion/react";
-import { useRef } from "react";
-import HoloCard from "@/components/ui/HoloCard";
+import { lazy, Suspense, useRef } from "react";
+import { m, useInView, useReducedMotion } from "motion/react";
 import HobbiesFolder from "./HobbiesFolder";
 
+// Split HoloCard's WebGL2 shader out of the About chunk until scrolled near.
+const HoloCard = lazy(() => import("@/components/ui/HoloCard"));
+
 const bioContent = (
-  <div className="space-y-4 p-7 text-base leading-relaxed text-white [text-shadow:0_1px_10px_rgba(2,6,23,0.65)] sm:p-9 sm:text-lg">
+  <div className="space-y-4 p-6 text-base leading-relaxed text-white [text-shadow:0_1px_10px_rgba(2,6,23,0.65)] sm:p-9 sm:text-lg">
     <p>
       I'm a software engineer who takes products from an idea to something
       people can use. I start with what the product needs to do, plan how it
@@ -25,6 +27,17 @@ const bioContent = (
   </div>
 );
 
+const staticCard = (
+  <div
+    className="mx-auto w-full max-w-[512px] rounded-[18px] shadow-[0_20px_45px_-12px_rgba(2,6,23,0.45)]"
+    style={{
+      background: "linear-gradient(155deg, #134e4a 0%, #092524 100%)",
+    }}
+  >
+    {bioContent}
+  </div>
+);
+
 const About = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
@@ -37,15 +50,15 @@ const About = () => {
       id="about"
       aria-labelledby="about-heading"
       ref={ref}
-      className="border-t border-slate-100 bg-transparent px-6 py-24 sm:py-32"
+      className="overflow-x-clip border-t border-slate-100 bg-transparent px-6 py-24 sm:py-32"
     >
       <div className="mx-auto max-w-6xl">
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 50 }}
+        <m.div
+          initial={reduceMotion ? false : { opacity: 0, y: 40 }}
           animate={
             isInView || reduceMotion
               ? { opacity: 1, y: 0 }
-              : { opacity: 0, y: 50 }
+              : { opacity: 0, y: 40 }
           }
           transition={{ duration: 0.8 }}
           className="mb-16 text-center"
@@ -56,66 +69,60 @@ const About = () => {
           >
             About Me
           </h2>
-        </motion.div>
+        </m.div>
 
-        <div className="grid items-center gap-12 md:grid-cols-2">
+        <div className="grid grid-cols-1 items-center gap-12 md:grid-cols-2">
           {/* Bio inside the interactive holographic card */}
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, x: -50 }}
+          <m.div
+            initial={reduceMotion ? false : { opacity: 0, y: 32 }}
             animate={
               isInView || reduceMotion
-                ? { opacity: 1, x: 0 }
-                : { opacity: 0, x: -50 }
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 32 }
             }
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="mx-auto w-full max-w-lg"
+            transition={{ duration: 0.8, delay: 0.15 }}
+            className="mx-auto w-full min-w-0 max-w-lg"
           >
             {isNearView ? (
-              <HoloCard
-                surface={["#134e4a", "#092524"]}
-                preset="shards"
-                foilColor="#ccfbf1"
-                intensity={0.35}
-                scale={1}
-                edgeSparkle={0.9}
-                frame={2.5}
-                glare={0.25}
-                tiltMax={8}
-                hoverScale={1.02}
-                radius={18}
-                width={512}
-                idle
-                shadow
-                className="mx-auto"
-              >
-                {bioContent}
-              </HoloCard>
+              <Suspense fallback={staticCard}>
+                <HoloCard
+                  surface={["#134e4a", "#092524"]}
+                  preset="shards"
+                  foilColor="#ccfbf1"
+                  intensity={0.35}
+                  scale={1}
+                  edgeSparkle={0.9}
+                  frame={2.5}
+                  glare={0.25}
+                  tiltMax={8}
+                  hoverScale={1.02}
+                  radius={18}
+                  width={512}
+                  idle
+                  shadow
+                  className="mx-auto"
+                >
+                  {bioContent}
+                </HoloCard>
+              </Suspense>
             ) : (
-              <div
-                className="mx-auto max-w-full rounded-[18px] shadow-[0_20px_45px_-12px_rgba(2,6,23,0.45)]"
-                style={{
-                  width: 512,
-                  background:
-                    "linear-gradient(155deg, #134e4a 0%, #092524 100%)",
-                }}
-              >
-                {bioContent}
-              </div>
+              staticCard
             )}
-          </motion.div>
+          </m.div>
 
-          {/* Hobbies */}
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, x: 50 }}
+          {/* Hobbies — stacked cleanly below the card on mobile with zero horizontal overflow */}
+          <m.div
+            initial={reduceMotion ? false : { opacity: 0, y: 32 }}
             animate={
               isInView || reduceMotion
-                ? { opacity: 1, x: 0 }
-                : { opacity: 0, x: 50 }
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 32 }
             }
-            transition={{ duration: 0.8, delay: 0.4 }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            className="w-full min-w-0"
           >
             <HobbiesFolder load={isInView} />
-          </motion.div>
+          </m.div>
         </div>
       </div>
     </section>

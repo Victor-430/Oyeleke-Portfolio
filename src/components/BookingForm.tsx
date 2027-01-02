@@ -18,7 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { Slide, toast } from "react-toastify";
+import { Slide, ToastContainer, toast } from "react-toastify";
 
 interface BookingFormProps {
   isOpen: boolean;
@@ -119,7 +119,9 @@ Best regards
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <>
+      <ToastContainer />
+      <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-h-[90svh] overflow-y-auto border-slate-300 bg-white text-slate-900 sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-slate-950">
@@ -256,6 +258,7 @@ Best regards
         </form>
       </DialogContent>
     </Dialog>
+    </>
   );
 };
 

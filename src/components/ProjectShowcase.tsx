@@ -1,6 +1,6 @@
 ﻿import { useLayoutEffect, useRef, useState } from "react";
 import {
-  motion,
+  m,
   useMotionValue,
   useReducedMotion,
   useTransform,
@@ -69,6 +69,8 @@ function LaptopMockup({ image, alt }: { image: string; alt: string }) {
           aria-hidden="true"
           width={1800}
           height={1348}
+          loading="lazy"
+          decoding="async"
           draggable={false}
           className="absolute inset-0 h-full w-full"
         />
@@ -77,6 +79,8 @@ function LaptopMockup({ image, alt }: { image: string; alt: string }) {
           alt={alt}
           width={1366}
           height={853}
+          loading="lazy"
+          decoding="async"
           draggable={false}
           className="absolute left-0 top-0 max-w-none origin-top-left rounded-[22px] bg-[#090a08] object-fill"
           style={{
@@ -117,6 +121,8 @@ function PhoneMockup({ image, alt }: { image: string; alt: string }) {
           src={iphoneFrame}
           alt=""
           aria-hidden="true"
+          loading="lazy"
+          decoding="async"
           draggable={false}
           className="absolute inset-0 h-full w-full"
         />
@@ -144,6 +150,8 @@ function PhoneMockup({ image, alt }: { image: string; alt: string }) {
               alt={alt}
               width={780}
               height={1540}
+              loading="lazy"
+              decoding="async"
               draggable={false}
               className="absolute left-0 top-[60px] h-[770px] w-[390px] object-contain"
             />
@@ -216,7 +224,7 @@ export default function ProjectShowcase({
             </ActionButton>
           </div>
         </div>
-        <motion.div
+        <m.div
           className="mx-auto rounded-2xl border border-slate-200 bg-white px-3 pb-5 pt-8 sm:rounded-[2rem] sm:px-10 sm:pb-8 sm:pt-12"
           style={{
             width: reduceMotion
@@ -265,7 +273,7 @@ export default function ProjectShowcase({
               </ActionButton>
             )}
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );
