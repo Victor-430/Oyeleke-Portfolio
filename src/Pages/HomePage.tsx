@@ -1,29 +1,40 @@
-import { Suspense } from "react";
+import { lazy, Suspense } from "react";
+import Cubes from "@/components/ui/Cubes";
 import Hero from "../components/Hero";
-import TechStack from "../components/TechStack";
-import DevelopmentApproach from "../components/DevelopmentApproach";
-import Collaborations from "../components/Collaborations";
-import Projects from "../components/Projects";
-import SoftSkills from "../components/SoftSkills";
-import About from "../components/About";
-import Footer from "../components/Footer";
+
+// Below-the-fold sections load as separate chunks so Hero parses and paints faster.
+const ProjectShowcase = lazy(() => import("../components/ProjectShowcase"));
+const Projects = lazy(() => import("../components/Projects"));
+const TechStack = lazy(() => import("../components/TechStack"));
+const Workflow = lazy(() => import("../components/Workflow"));
+const About = lazy(() => import("../components/About"));
+const Footer = lazy(() => import("../components/Footer"));
 
 const HomePage = () => {
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
-      <Suspense
-        fallback={
-          <div className="flex min-h-screen items-center justify-center bg-gray-900 text-white">
-            Loading...
-          </div>
-        }
+    <div className="relative isolate min-h-screen overflow-x-clip bg-white text-slate-900">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10"
       >
-        <Hero />
-        <TechStack />
-        <DevelopmentApproach />
-        <Collaborations />
+        <Cubes
+          cover
+          gridSize={10}
+          faceColor="#ffffff"
+          edgeColor="#c7d6d6"
+          rippleColor="#0f766e"
+          shading={0.75}
+          maxAngle={45}
+          radius={3}
+          dpr={1.5}
+        />
+      </div>
+      <Hero />
+      <Suspense fallback={null}>
+        <ProjectShowcase />
         <Projects />
-        <SoftSkills />
+        <Workflow />
+        <TechStack />
         <About />
         <Footer />
       </Suspense>
