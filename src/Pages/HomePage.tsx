@@ -19,12 +19,11 @@ const HomePage = () => {
           cover
           gridSize={10}
           faceColor="#ffffff"
-          edgeColor="#1B4242"
+          edgeColor="#c7d6d6"
           rippleColor="#0f766e"
-          shading={0.45}
+          shading={0.75}
           maxAngle={45}
           radius={3}
-          edgeStyle="none"
         />
       </div>
       <Suspense
