@@ -24,6 +24,7 @@ const HomePage = () => {
           shading={0.75}
           maxAngle={45}
           radius={3}
+          dpr={1.5}
         />
       </div>
       <Suspense

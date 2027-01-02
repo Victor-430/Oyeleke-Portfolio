@@ -4,8 +4,9 @@ import badgeFront from "@/assets/badge-front.webp";
 import badgeBack from "@/assets/badge-back.webp";
 
 // If the 3D code can't download, show the flat badge instead of breaking the page.
+const loadLanyard = () => import("@/components/ui/Lanyard");
 const Lanyard = lazy(() =>
-  import("@/components/ui/Lanyard").catch(() => ({ default: FlatBadge })),
+  loadLanyard().catch(() => ({ default: FlatBadge })),
 );
 
 function FlatBadge() {
@@ -16,13 +17,25 @@ function FlatBadge() {
   );
 }
 
-/** True once the page has loaded, so three.js never competes with the headline. */
-function usePageLoaded() {
+/**
+ * Prefetches Lanyard on load, then mounts Three.js after the brief background
+ * cubes intro finishes so shader compilation doesn't freeze the cubes mid-scale.
+ */
+function useLanyardReady() {
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     let timer = 0;
+    const mountedAt = performance.now();
+    const reduce =
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    const introEndMs = reduce ? 200 : 1000;
     const onLoad = () => {
-      timer = window.setTimeout(() => setLoaded(true), 200);
+      loadLanyard().catch(() => {});
+      const remaining = Math.max(
+        200,
+        Math.round(introEndMs - (performance.now() - mountedAt)),
+      );
+      timer = window.setTimeout(() => setLoaded(true), remaining);
     };
     if (document.readyState === "complete") onLoad();
     else window.addEventListener("load", onLoad, { once: true });
@@ -35,7 +48,7 @@ function usePageLoaded() {
 }
 
 export default function IdBadge({ className }: { className?: string }) {
-  const loaded = usePageLoaded();
+  const loaded = useLanyardReady();
 
   return (
     <div

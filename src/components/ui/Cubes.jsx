@@ -86,6 +86,11 @@ const FACES = [
   [0, -1, 0, 1, 0, 0, 0, 0, 1]
 ];
 
+const LIGHT_LEN = Math.hypot(-0.42, 0.55, 0.72);
+const LIGHT_X = -0.42 / LIGHT_LEN;
+const LIGHT_Y = 0.55 / LIGHT_LEN;
+const LIGHT_Z = 0.72 / LIGHT_LEN;
+
 const buildCube = () => {
   const vertices = [];
   const indices = [];
@@ -114,7 +119,8 @@ const buildCube = () => {
 };
 
 const STYLES = { solid: 0, dashed: 1, dotted: 2, none: 3 };
-const INTRO_SECONDS = 1.1;
+const INTRO_SECONDS = 0.65;
+const INTRO_STAGGER = 0.3;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -154,62 +160,62 @@ const link = gl => {
   return { program, uniforms };
 };
 
-const toRotation = (rx, ry, out, offset) => {
+const toRotation = (rx, ry, out) => {
   const angle = Math.hypot(rx, ry);
   if (angle < 0.000001) {
-    out[offset] = 0;
-    out[offset + 1] = 0;
-    out[offset + 2] = 0;
-    out[offset + 3] = 1;
+    out[0] = 0;
+    out[1] = 0;
+    out[2] = 0;
+    out[3] = 1;
     return;
   }
   const s = Math.sin(angle / 2) / angle;
-  out[offset] = rx * s;
-  out[offset + 1] = ry * s;
-  out[offset + 2] = 0;
-  out[offset + 3] = Math.cos(angle / 2);
+  out[0] = rx * s;
+  out[1] = ry * s;
+  out[2] = 0;
+  out[3] = Math.cos(angle / 2);
 };
 
 const multiply = (a, b, out, offset) => {
-  const [ax, ay, az, aw] = a;
-  const [bx, by, bz, bw] = b;
+  const ax = a[0];
+  const ay = a[1];
+  const az = a[2];
+  const aw = a[3];
+  const bx = b[0];
+  const by = b[1];
+  const bz = b[2];
+  const bw = b[3];
   out[offset] = aw * bx + ax * bw + ay * bz - az * by;
   out[offset + 1] = aw * by - ax * bz + ay * bw + az * bx;
   out[offset + 2] = aw * bz + ax * by - ay * bx + az * bw;
   out[offset + 3] = aw * bw - ax * bx - ay * by - az * bz;
 };
 
-const projection = (width, height, scale, perspective) => {
+const writeProjection = (out, width, height, scale, perspective) => {
   const halfWidth = width / 2 / scale;
   const halfHeight = height / 2 / scale;
   const depth = Math.max(halfWidth, halfHeight) * 4 + 4;
+  out.fill(0);
   if (perspective <= 0.001) {
-    return new Float32Array([1 / halfWidth, 0, 0, 0, 0, 1 / halfHeight, 0, 0, 0, 0, -1 / depth, 0, 0, 0, 0, 1]);
+    out[0] = 1 / halfWidth;
+    out[5] = 1 / halfHeight;
+    out[10] = -1 / depth;
+    out[15] = 1;
+    return;
   }
   const fov = ((8 + perspective * 52) * Math.PI) / 180;
-  const distance = halfHeight / Math.tan(fov / 2);
+  const f = 1 / Math.tan(fov / 2);
+  const distance = halfHeight * f;
   const near = Math.max(0.1, distance - depth);
   const far = distance + depth;
-  const f = 1 / Math.tan(fov / 2);
   const aspect = halfWidth / halfHeight;
-  return new Float32Array([
-    f / aspect,
-    0,
-    0,
-    0,
-    0,
-    f,
-    0,
-    0,
-    0,
-    0,
-    (far + near) / (near - far),
-    -1,
-    0,
-    0,
-    (2 * far * near) / (near - far) - ((far + near) / (near - far)) * distance,
-    distance
-  ]);
+  const rangeInv = 1 / (near - far);
+  out[0] = f / aspect;
+  out[5] = f;
+  out[10] = (far + near) * rangeInv;
+  out[11] = -1;
+  out[14] = 2 * far * near * rangeInv - (far + near) * rangeInv * distance;
+  out[15] = distance;
 };
 
 export const Cubes = ({
@@ -277,7 +283,8 @@ export const Cubes = ({
       premultipliedAlpha: true,
       antialias: true,
       depth: true,
-      stencil: false
+      stencil: false,
+      powerPreference: 'high-performance'
     });
     if (!container || !canvas || !gl) return undefined;
     const shader = link(gl);
@@ -310,6 +317,12 @@ export const Cubes = ({
       gl.vertexAttribDivisor(location, 1);
     });
 
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.CULL_FACE);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.clearColor(0, 0, 0, 0);
+
     const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     const colorCache = new Map();
     const toRgb = value => {
@@ -328,10 +341,12 @@ export const Cubes = ({
     };
 
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    const view = { width: 1, height: 1, ratio: 1, scale: 1 };
+    const view = { left: 0, top: 0, width: 1, height: 1, ratio: 1, scale: 1 };
     const pointer = { x: 0, y: 0, inside: false, moved: 0 };
     const cursor = { x: 0, y: 0, vx: 0, vy: 0, weight: 0, primed: false };
     const grid = { cols: 0, rows: 0, count: 0 };
+    let cellX = new Float32Array(0);
+    let cellY = new Float32Array(0);
     let rx = new Float32Array(0);
     let ry = new Float32Array(0);
     let wx = new Float32Array(0);
@@ -340,6 +355,10 @@ export const Cubes = ({
     const rings = [];
     let delays = new Float32Array(0);
     let instances = new Float32Array(0);
+    const projMatrix = new Float32Array(16);
+    const projKey = { width: 0, height: 0, scale: 0, perspective: -1 };
+    const tiltQuat = new Float32Array(4);
+    const turnQuat = new Float32Array(4);
     let clock = 0;
     let introClock = settingsRef.current.intro && !reduce ? 0 : 99;
     let raf = 0;
@@ -351,6 +370,8 @@ export const Cubes = ({
       grid.cols = cols;
       grid.rows = rows;
       grid.count = cols * rows;
+      cellX = new Float32Array(grid.count);
+      cellY = new Float32Array(grid.count);
       rx = new Float32Array(grid.count);
       ry = new Float32Array(grid.count);
       wx = new Float32Array(grid.count);
@@ -364,30 +385,29 @@ export const Cubes = ({
       for (let i = 0; i < grid.count; i++) {
         const col = i % cols;
         const row = Math.floor(i / cols);
+        cellX[i] = col - centerX;
+        cellY[i] = centerY - row;
         delays[i] = Math.hypot(col - centerX, row - centerY) / maxSpan;
       }
+      // Allocate the GPU instance buffer once per grid size; update in-place each frame.
+      gl.bindBuffer(gl.ARRAY_BUFFER, instanceBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, instances.byteLength, gl.DYNAMIC_DRAW);
     };
 
     const targetDims = s => {
       if (!s.cover) return [s.gridSize, s.gridSize];
-      const cols = Math.round(clamp(Math.ceil(view.width / Math.max(1, view.scale)) + 2, s.gridSize, 48));
-      const rows = Math.round(clamp(Math.ceil(view.height / Math.max(1, view.scale)) + 2, s.gridSize, 48));
+      const cols = Math.round(clamp(Math.ceil(view.width / Math.max(1, view.scale)) + 1, s.gridSize, 48));
+      const rows = Math.round(clamp(Math.ceil(view.height / Math.max(1, view.scale)) + 1, s.gridSize, 48));
       return [cols, rows];
     };
 
-    const cellOf = i => {
-      const cols = grid.cols;
-      const rows = grid.rows;
-      return [(i % cols) - (cols - 1) / 2, (rows - 1) / 2 - Math.floor(i / cols)];
-    };
-
-    const toWorld = (x, y) => [(x - view.width / 2) / view.scale, (view.height / 2 - y) / view.scale];
+    const toWorldX = x => (x - view.width / 2) / view.scale;
+    const toWorldY = y => (view.height / 2 - y) / view.scale;
 
     const ripple = (x, y) => {
       const s = settingsRef.current;
       if (!s.rippleOnClick || reduce) return;
-      const [ox, oy] = toWorld(x, y);
-      rings.push({ x: ox, y: oy, born: clock });
+      rings.push({ x: toWorldX(x), y: toWorldY(y), born: clock });
       if (rings.length > 6) rings.shift();
       wake();
     };
@@ -397,23 +417,33 @@ export const Cubes = ({
       const width = canvas.width;
       const height = canvas.height;
       gl.viewport(0, 0, width, height);
-      gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       if (!grid.count) return;
+
+      if (
+        projKey.width !== view.width ||
+        projKey.height !== view.height ||
+        projKey.scale !== view.scale ||
+        projKey.perspective !== s.perspective
+      ) {
+        writeProjection(projMatrix, view.width, view.height, view.scale, s.perspective);
+        projKey.width = view.width;
+        projKey.height = view.height;
+        projKey.scale = view.scale;
+        projKey.perspective = s.perspective;
+      }
 
       gl.useProgram(shader.program);
       gl.bindVertexArray(vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, instanceBuffer);
-      gl.bufferData(gl.ARRAY_BUFFER, instances, gl.DYNAMIC_DRAW);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, instances);
       const u = shader.uniforms;
-      gl.uniformMatrix4fv(u.uProjection, false, projection(view.width, view.height, view.scale, s.perspective));
+      gl.uniformMatrix4fv(u.uProjection, false, projMatrix);
       gl.uniform1f(u.uSize, 1 - s.gap);
       gl.uniform3fv(u.uFace, toRgb(s.faceColor));
       gl.uniform3fv(u.uEdge, toRgb(s.edgeColor));
       gl.uniform3fv(u.uRipple, toRgb(s.rippleColor));
-      const light = [-0.42, 0.55, 0.72];
-      const length = Math.hypot(...light);
-      gl.uniform3f(u.uLight, light[0] / length, light[1] / length, light[2] / length);
+      gl.uniform3f(u.uLight, LIGHT_X, LIGHT_Y, LIGHT_Z);
       gl.uniform1f(u.uShading, s.shading);
       gl.uniform1f(u.uEdgeWidth, s.edgeWidth * view.ratio);
       gl.uniform1f(u.uStyle, STYLES[s.edgeStyle] ?? 0);
@@ -422,10 +452,6 @@ export const Cubes = ({
       gl.uniform1f(u.uMarks, Math.max(1, Math.round(cubePixels / spacing)));
       gl.uniform1f(u.uOpacity, s.faceOpacity);
 
-      gl.enable(gl.DEPTH_TEST);
-      gl.enable(gl.CULL_FACE);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       if (s.faceOpacity >= 0.999) {
         gl.depthMask(true);
         gl.cullFace(gl.BACK);
@@ -452,7 +478,8 @@ export const Cubes = ({
       let goalY = cursor.y;
       let engaged = false;
       if (pointer.inside && clock - pointer.moved <= 3) {
-        [goalX, goalY] = toWorld(pointer.x, pointer.y);
+        goalX = toWorldX(pointer.x);
+        goalY = toWorldY(pointer.y);
         engaged = true;
       } else if (live) {
         goalX = Math.sin(clock * 0.37) * (grid.cols * 0.42) * Math.cos(clock * 0.11);
@@ -489,10 +516,12 @@ export const Cubes = ({
       const sweepX = speedNow > 0.0001 ? -cursor.vy / speedNow : 0;
       const sweepY = speedNow > 0.0001 ? cursor.vx / speedNow : 0;
       const sweep = reduce ? 0 : Math.min(speedNow, 40) * s.brush * 1.6;
+      const inIntro = introClock < 99;
       let moving = false;
 
       for (let i = 0; i < grid.count; i++) {
-        const [cx, cy] = cellOf(i);
+        const cx = cellX[i];
+        const cy = cellY[i];
         const dx = cx - cursor.x;
         const dy = cy - cursor.y;
         const distance = Math.hypot(dx, dy);
@@ -543,25 +572,34 @@ export const Cubes = ({
 
         let grow = 1;
         let tumble = 0;
-        if (introClock < 99) {
-          const local = clamp((introClock - delays[i] * 0.55) / INTRO_SECONDS, 0, 1);
+        if (inIntro) {
+          const local = clamp((introClock - delays[i] * INTRO_STAGGER) / INTRO_SECONDS, 0, 1);
           const eased = 1 - Math.pow(1 - local, 3);
           grow = eased;
           tumble = (1 - eased) * (Math.PI / 2);
           if (local < 1) moving = true;
         }
 
-        const tilt = [0, 0, 0, 1];
-        toRotation(rx[i], ry[i], tilt, 0);
-        const turn = [Math.sin(tumble / 2), 0, 0, Math.cos(tumble / 2)];
+        toRotation(rx[i], ry[i], tiltQuat);
         const base = i * 8;
         instances[base] = cx;
         instances[base + 1] = cy;
-        multiply(tilt, turn, instances, base + 2);
+        if (tumble > 0.000001) {
+          turnQuat[0] = Math.sin(tumble / 2);
+          turnQuat[1] = 0;
+          turnQuat[2] = 0;
+          turnQuat[3] = Math.cos(tumble / 2);
+          multiply(tiltQuat, turnQuat, instances, base + 2);
+        } else {
+          instances[base + 2] = tiltQuat[0];
+          instances[base + 3] = tiltQuat[1];
+          instances[base + 4] = tiltQuat[2];
+          instances[base + 5] = tiltQuat[3];
+        }
         instances[base + 6] = glow[i];
         instances[base + 7] = grow;
       }
-      if (introClock >= INTRO_SECONDS + 0.6 && introClock < 99) introClock = 99;
+      if (introClock >= INTRO_SECONDS + INTRO_STAGGER + 0.05 && introClock < 99) introClock = 99;
       return (
         moving ||
         live ||
@@ -587,28 +625,46 @@ export const Cubes = ({
       if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
     };
 
+    const syncBounds = () => {
+      const rect = container.getBoundingClientRect();
+      view.left = rect.left;
+      view.top = rect.top;
+      return rect;
+    };
+
     const resize = () => {
       const s = settingsRef.current;
-      const width = Math.max(1, container.clientWidth);
-      const height = Math.max(1, container.clientHeight);
-      view.ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      const rect = syncBounds();
+      const width = Math.max(1, rect.width || container.clientWidth);
+      const height = Math.max(1, rect.height || container.clientHeight);
+      const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      const nextW = Math.max(1, Math.round(width * ratio));
+      const nextH = Math.max(1, Math.round(height * ratio));
+      const sameBuffer = canvas.width === nextW && canvas.height === nextH;
+      view.ratio = ratio;
       view.width = width;
       view.height = height;
       view.scale = s.cover ? Math.min(width, height) / s.gridSize : Math.min(width, height) / (s.gridSize + 0.9);
-      canvas.width = Math.max(1, Math.round(width * view.ratio));
-      canvas.height = Math.max(1, Math.round(height * view.ratio));
+      // Avoid clearing and reallocating the WebGL drawing buffer when dimensions have not changed.
+      if (!sameBuffer) {
+        canvas.width = nextW;
+        canvas.height = nextH;
+      }
       const [cols, rows] = targetDims(s);
+      const reallocated = grid.cols !== cols || grid.rows !== rows;
       allocate(cols, rows);
-      step(0);
-      render();
+      if (!sameBuffer || reallocated) {
+        step(0);
+        render();
+        last = 0;
+      }
       wake();
     };
 
     const onPointerMove = event => {
-      const rect = container.getBoundingClientRect();
-      pointer.x = event.clientX - rect.left;
-      pointer.y = event.clientY - rect.top;
-      pointer.inside = pointer.x >= 0 && pointer.y >= 0 && pointer.x <= rect.width && pointer.y <= rect.height;
+      pointer.x = event.clientX - view.left;
+      pointer.y = event.clientY - view.top;
+      pointer.inside = pointer.x >= 0 && pointer.y >= 0 && pointer.x <= view.width && pointer.y <= view.height;
       if (pointer.inside) pointer.moved = clock;
       wake();
     };
@@ -619,12 +675,15 @@ export const Cubes = ({
     };
 
     const onPointerDown = event => {
-      const rect = container.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-      if (x >= 0 && y >= 0 && x <= rect.width && y <= rect.height) {
+      const x = event.clientX - view.left;
+      const y = event.clientY - view.top;
+      if (x >= 0 && y >= 0 && x <= view.width && y <= view.height) {
         ripple(x, y);
       }
+    };
+
+    const onScroll = () => {
+      syncBounds();
     };
 
     const onVisibility = () => {
@@ -645,6 +704,7 @@ export const Cubes = ({
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     document.documentElement.addEventListener('pointerleave', onPointerLeave);
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
     resize();
 
@@ -675,6 +735,7 @@ export const Cubes = ({
       window.removeEventListener('pointermove', onPointerMove);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('scroll', onScroll);
       document.removeEventListener('visibilitychange', onVisibility);
       gl.deleteBuffer(vertexBuffer);
       gl.deleteBuffer(indexBuffer);
