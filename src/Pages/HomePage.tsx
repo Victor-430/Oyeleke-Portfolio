@@ -33,8 +33,8 @@ const HomePage = () => {
       <Suspense fallback={null}>
         <ProjectShowcase />
         <Projects />
-        <TechStack />
         <Workflow />
+        <TechStack />
         <About />
         <Footer />
       </Suspense>
